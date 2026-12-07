@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khóa học Thực hành Ứng dụng AI - LMS Mini</title>
+    <!-- Tải Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter hỗ trợ đầy đủ tiếng Việt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Thanh cuộn tinh gọn cho Sidebar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        /* Định dạng khi In / Lưu PDF Chứng nhận */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #certificate-printable, #certificate-printable * {
+                visibility: visible !important;
+            }
+            #certificate-printable {
+                position: fixed !important;
+                inset: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 24px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Thông báo nổi (Toast Notification) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== MÀN HÌNH ĐĂNG NHẬP HỌC VIÊN (BẮT BUỘC) ==================== -->
+    <div id="login-screen" class="fixed inset-0 z-[70] bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-indigo-100 space-y-6 my-auto animate-fade-in">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center mx-auto font-extrabold text-xl shadow-md">
+                    AI
+                </div>
+                <span class="inline-flex items-center px-3 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    LMS Trực tuyến • 17 Bài học thực hành
+                </span>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Khóa học Thực hành Ứng dụng AI</h1>
+                <p class="text-xs sm:text-sm text-slate-500">Vui lòng nhập đầy đủ thông tin bên dưới để vào học và lưu tiến trình cá nhân.</p>
+            </div>
+
+            <form id="student-login-form" class="space-y-4" novalidate>
+                <div>
+                    <label for="login-fullname" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                        Họ và tên <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="login-fullname" required placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium text-slate-900">
+                </div>
+
+                <div>
+                    <label for="login-dob" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                        Ngày tháng năm sinh <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="date" id="login-dob" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium text-slate-900">
+                </div>
+
+                <div>
+                    <label for="login-phone" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
+                        Số điện thoại <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="tel" id="login-phone" required maxlength="10" placeholder="Ví dụ: 0912345678" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium text-slate-900 tracking-wide">
+                    <p class="text-[11px] text-slate-400 mt-1">Số điện thoại 10 chữ số (bắt đầu bằng 0) dùng làm mã lưu tiến trình học.</p>
+                </div>
+
+                <div id="login-error-msg" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+                <button type="submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                    <span>Bắt đầu học ngay</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Thanh điều hướng trên thiết bị di động (Mobile Header) -->
+    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <button id="mobile-menu-btn" type="button" aria-label="Mở danh sách bài học" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <div class="truncate">
+                <h1 class="text-sm font-extrabold text-slate-900 truncate">Thực hành Ứng dụng AI</h1>
+                <p id="mobile-progress-text" class="text-[11px] font-semibold text-indigo-600">0/17 bài • 0%</p>
+            </div>
+        </div>
+        <span id="mobile-exam-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0">Chưa thi</span>
+    </header>
+
+    <!-- Lớp phủ nền khi mở Sidebar trên di động -->
+    <div id="sidebar-overlay" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- Khung ứng dụng chính (2 cột responsive) -->
+    <div class="min-h-screen flex">
+
+        <!-- ==================== SIDEBAR (CỘT TRÁI) ==================== -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-80 max-w-[88vw] bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shadow-xl lg:shadow-none shrink-0">
+            <!-- Đầu Sidebar + Thanh tiến độ % -->
+            <div class="p-4 bg-gradient-to-br from-indigo-700 via-indigo-600 to-blue-600 text-white shrink-0 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-sm shrink-0">
+                            AI
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-extrabold leading-tight truncate">Thực hành Ứng dụng AI</h2>
+                            <p class="text-[11px] text-indigo-100 truncate">17 Bài học • Bài thi 30 câu</p>
+                        </div>
+                    </div>
+                    <button id="close-sidebar-btn" type="button" class="lg:hidden p-1.5 rounded-lg hover:bg-white/15 text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Thanh tiến độ % tổng thể (17 bài + 1 bài thi cuối khóa = 18 mốc) -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between text-xs font-medium text-indigo-100">
+                        <span id="progress-summary-text">0/17 bài • Chưa thi</span>
+                        <span id="progress-percent-text" class="font-bold text-white">0%</span>
+                    </div>
+                    <div class="w-full bg-indigo-950/60 rounded-full h-2.5 overflow-hidden p-0.5">
+                        <div id="progress-bar-fill" class="bg-emerald-400 h-full rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thẻ thông tin học viên đang đăng nhập -->
+            <div id="student-profile-card" class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-100 shrink-0">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p id="sidebar-student-name" class="text-xs font-extrabold text-slate-900 truncate">Chưa đăng nhập</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5 flex flex-wrap items-center gap-x-2">
+                            <span id="sidebar-student-phone">SĐT: --</span>
+                            <span>•</span>
+                            <span id="sidebar-student-dob">NS: --</span>
+                        </p>
+                    </div>
+                    <button id="logout-btn" type="button" title="Đăng xuất / Đổi học viên" class="shrink-0 px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 text-[11px] font-semibold transition-colors">
+                        Đổi HV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách 4 Học phần (17 bài) + Bài thi cuối khóa + Chứng nhận -->
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3.5 space-y-5">
+                <!-- Render tự động bằng JS -->
+            </nav>
+
+            <!-- Chân Sidebar: Chế độ kiểm thử (Giáo viên), Quản lý học viên & Đặt lại tiến trình -->
+            <div class="p-3.5 border-t border-slate-200 bg-slate-50 space-y-2 shrink-0">
+                <button id="teacher-mode-btn" type="button" class="w-full py-2 px-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs flex items-center justify-between transition-colors">
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        Chế độ kiểm thử (Giáo viên)
+                    </span>
+                    <span id="teacher-mode-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-600">TẮT</span>
+                </button>
+
+                <button id="open-dashboard-btn" type="button" class="w-full py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    Quản lý tiến trình học viên
+                </button>
+
+                <button id="reset-progress-btn" type="button" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 font-medium text-xs flex items-center justify-center gap-1.5 transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Đặt lại tiến trình học
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== NỘI DUNG CHÍNH (CỘT PHẢI) ==================== -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+
+            <!-- 1. GIAO DIỆN BÀI HỌC (VIDEO + ÔN TẬP TRẮC NGHIỆM) -->
+            <section id="lesson-view" class="space-y-6 animate-fade-in">
+                <!-- Tiêu đề bài học -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="lesson-module-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                            Học phần 1
+                        </span>
+                        <span id="lesson-status-badge" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Đã hoàn thành bài học
+                        </span>
+                    </div>
+                    <h1 id="lesson-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+                        Bài 1: Cài đặt và sử dụng ChatGPT (trên điện thoại)
+                    </h1>
+                    <p id="lesson-summary" class="text-sm text-slate-600 leading-relaxed">
+                        Xem hết video bài giảng bên dưới để tự động mở khóa bài học tiếp theo.
+                    </p>
+                </div>
+
+                <!-- Khung Video YouTube & Thanh tiến độ xem chống tua -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="aspect-video bg-slate-950 relative w-full">
+                        <div id="youtube-player-container" class="w-full h-full"></div>
+                    </div>
+
+                    <!-- Thanh theo dõi tiến độ xem thực tế -->
+                    <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2 font-semibold text-slate-700">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse" id="video-status-dot"></span>
+                                <span id="video-status-text">Bắt buộc xem hết video (không tua nhanh) để hoàn thành bài học</span>
+                            </div>
+                            <span id="video-watch-percent" class="font-extrabold text-indigo-700">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                            <div id="video-watch-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+
+                        <!-- Thanh công cụ Kiểm thử cho Giáo viên (chỉ hiện khi bật Chế độ kiểm thử) -->
+                        <div id="teacher-lesson-controls" class="hidden pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-amber-700 flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                Chế độ kiểm thử đang bật:
+                            </span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="teacher-complete-lesson-btn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition-colors">
+                                    Đánh dấu đã xem xong bài này
+                                </button>
+                                <button id="teacher-unlock-all-btn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition-colors">
+                                    Hoàn thành nhanh cả 17 bài (Test Thi)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khu vực Bài tập trắc nghiệm ôn tập (10 câu/bài - Không bắt buộc, gập/mở gọn gàng) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <button id="toggle-quiz-btn" type="button" class="w-full p-5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-extrabold text-slate-900">Bài tập trắc nghiệm ôn tập (10 câu)</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Không bắt buộc • Khuyến khích làm để ôn thi cuối khóa (30 câu)</p>
+                            </div>
+                        </div>
+                        <svg id="toggle-quiz-icon" class="w-5 h-5 text-slate-400 transform transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+
+                    <div id="lesson-quiz-panel" class="hidden border-t border-slate-200 p-5 sm:p-6 space-y-5 bg-slate-50/50">
+                        <div id="lesson-quiz-list" class="space-y-4">
+                            <!-- 10 câu trắc nghiệm render bằng JS -->
+                        </div>
+
+                        <div id="lesson-quiz-result" class="hidden p-4 rounded-xl border text-sm font-bold"></div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                            <button id="reset-lesson-quiz-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm transition-colors">
+                                Làm lại 10 câu
+                            </button>
+                            <button id="grade-lesson-quiz-btn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors">
+                                Chấm điểm bài ôn tập
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nút điều hướng Bài trước / Bài tiếp theo -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button id="prev-lesson-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        Bài trước
+                    </button>
+                    <button id="next-lesson-btn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors">
+                        <span id="next-lesson-btn-label">Bài tiếp theo</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 2. GIAO DIỆN BÀI THI CUỐI KHÓA (30 CÂU) -->
+            <section id="exam-view" class="hidden space-y-6 animate-fade-in">
+                <!-- Màn hình giới thiệu trước khi bắt đầu thi -->
+                <div id="exam-intro-card" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="space-y-2">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                Đánh giá tổng kết khóa học
+                            </span>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Bài thi cuối khóa (30 câu trắc nghiệm)</h1>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl px-4 py-3 text-center min-w-[140px]">
+                            <p class="text-[11px] font-semibold text-indigo-600 uppercase">Điểm cao nhất</p>
+                            <p id="exam-best-score-display" class="text-2xl font-extrabold text-indigo-800 mt-0.5">--/30</p>
+                            <p id="exam-attempts-display" class="text-[11px] text-slate-500">Số lần thi: 0</p>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <p class="font-bold text-slate-900">Cấu trúc đề thi ngẫu nhiên</p>
+                            <p class="text-xs text-slate-600 leading-relaxed">Gồm 30 câu hỏi trắc nghiệm bốc ngẫu nhiên bao phủ toàn bộ 17 bài học, xáo trộn thứ tự câu và đáp án.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                            <p class="font-bold text-slate-900">Điều kiện Đạt & Thi lại</p>
+                            <p class="text-xs text-slate-600 leading-relaxed">Trả lời đúng từ <strong>20/30 câu trở lên</strong> để đạt và mở khóa Chứng nhận. Không giới hạn thời gian, được thi lại nhiều lần (ghi nhận điểm cao nhất).</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start gap-3">
+                        <svg class="w-5 h-5 shrink-0 mt-0.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                        <p><strong>Lưu ý quan trọng:</strong> Không tải lại trang (F5) hoặc rời khỏi trang khi đang làm bài thi, nếu không toàn bộ bài làm đang dở sẽ bị mất.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button id="start-exam-btn" type="button" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                            <span>Bắt đầu làm bài thi (30 câu)</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                        </button>
+                        <button id="go-to-cert-from-exam-btn" type="button" class="hidden px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
+                            Xem Chứng nhận hoàn thành
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khu vực đang làm bài thi -->
+                <div id="exam-active-container" class="hidden space-y-5">
+                    <!-- Thanh trạng thái bài thi (sticky) -->
+                    <div class="sticky top-14 lg:top-4 z-20 bg-white/95 backdrop-blur rounded-2xl p-4 border border-indigo-200 shadow-md flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-4">
+                            <div>
+                                <p class="text-[11px] font-semibold text-slate-500">Đã trả lời</p>
+                                <p id="exam-answered-count" class="text-base font-extrabold text-indigo-700">0 / 30</p>
+                            </div>
+                            <div class="h-8 w-px bg-slate-200"></div>
+                            <div>
+                                <p class="text-[11px] font-semibold text-slate-500">Thời gian làm bài</p>
+                                <p id="exam-timer-text" class="text-base font-mono font-bold text-slate-800">00:00</p>
+                            </div>
+                        </div>
+                        <button id="open-submit-exam-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
+                            Nộp bài thi
+                        </button>
+                    </div>
+
+                    <!-- Bảng điều hướng nhanh 30 câu hỏi -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2.5">
+                        <p class="text-xs font-bold text-slate-600">Bảng điều hướng nhanh (1 – 30):</p>
+                        <div id="exam-question-grid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 gap-1.5">
+                            <!-- 30 nút số câu hỏi -->
+                        </div>
+                    </div>
+
+                    <!-- Danh sách 30 câu hỏi -->
+                    <div id="exam-questions-list" class="space-y-4">
+                        <!-- Render tự động bằng JS -->
+                    </div>
+                </div>
+
+                <!-- Kết quả sau khi nộp bài thi -->
+                <div id="exam-result-card" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+                    <div id="exam-result-banner" class="p-6 rounded-2xl text-center space-y-2 border">
+                        <!-- Nội dung Đạt / Chưa đạt -->
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button id="retake-exam-btn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-colors">
+                            Thi lại đề ngẫu nhiên mới
+                        </button>
+                        <button id="result-view-cert-btn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors">
+                            Nhận Chứng nhận hoàn thành
+                        </button>
+                    </div>
+                    <div class="border-t border-slate-200 pt-5 space-y-4">
+                        <h3 class="text-base font-extrabold text-slate-900">Chi tiết đáp án bài làm của bạn</h3>
+                        <div id="exam-review-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. GIAO DIỆN CHỨNG NHẬN HOÀN THÀNH KHÓA HỌC -->
+            <section id="certificate-view" class="hidden space-y-6 animate-fade-in">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                    <div class="flex-1">
+                        <label for="student-name-input" class="block text-xs font-bold text-slate-600 mb-1">Chỉnh sửa họ và tên hiển thị trên chứng nhận:</label>
+                        <input type="text" id="student-name-input" placeholder="Nhập họ và tên..." class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-semibold">
+                    </div>
+                    <button id="print-cert-btn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 shrink-0 sm:self-end">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        In / Lưu PDF Chứng nhận
+                    </button>
+                </div>
+
+                <!-- Khung Chứng nhận có thể in -->
+                <div id="certificate-printable" class="bg-white rounded-3xl p-6 sm:p-12 border-8 border-double border-indigo-200 shadow-xl relative overflow-hidden">
+                    <div class="border-2 border-indigo-100 rounded-2xl p-6 sm:p-10 text-center space-y-5 relative z-10 bg-gradient-to-b from-white via-indigo-50/20 to-white">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center mx-auto font-extrabold text-2xl shadow-md">
+                            AI
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-indigo-600">Chứng nhận hoàn thành khóa học</p>
+                            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900">CERTIFICATE OF COMPLETION</h2>
+                        </div>
+
+                        <div class="space-y-2 py-3">
+                            <p class="text-sm text-slate-500">Trân trọng chứng nhận học viên</p>
+                            <h3 id="cert-student-name" class="text-2xl sm:text-4xl font-extrabold text-slate-900 py-2 border-b-2 border-indigo-200 inline-block px-8">
+                                Học viên xuất sắc
+                            </h3>
+                            <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs sm:text-sm text-slate-600 font-medium">
+                                <span>Ngày sinh: <strong id="cert-student-dob" class="text-slate-800">--/--/----</strong></span>
+                                <span>Số điện thoại: <strong id="cert-student-phone" class="text-slate-800">----------</strong></span>
+                            </div>
+                            <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto pt-2">
+                                Đã hoàn thành đầy đủ 17 bài học thực hành và vượt qua Bài thi tổng kết của chương trình:
+                            </p>
+                            <p class="text-lg sm:text-xl font-extrabold text-indigo-700">
+                                Khóa học Thực hành Ứng dụng Trí tuệ Nhân tạo (AI)
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto pt-4 border-t border-slate-200 text-xs sm:text-sm">
+                            <div>
+                                <p class="text-slate-400 font-medium">Điểm thi tổng kết</p>
+                                <p id="cert-best-score" class="text-lg font-extrabold text-emerald-700 mt-0.5">--/30</p>
+                            </div>
+                            <div>
+                                <p class="text-slate-400 font-medium">Ngày cấp chứng nhận</p>
+                                <p id="cert-date" class="text-base font-bold text-slate-800 mt-0.5">--/--/----</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== CÁC HỘP THOẠI (MODALS) ==================== -->
+
+    <!-- 1. Modal xác nhận Đặt lại tiến trình học -->
+    <div id="reset-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Đặt lại tiến trình học tập?</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Toàn bộ tiến độ xem 17 bài học và điểm bài thi cuối khóa của học viên hiện tại sẽ bị xóa về trạng thái ban đầu. Bạn có chắc chắn muốn thực hiện?
+            </p>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button id="cancel-reset-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">Hủy bỏ</button>
+                <button id="confirm-reset-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Xác nhận đặt lại</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Modal xác nhận Nộp bài thi cuối khóa -->
+    <div id="submit-exam-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Xác nhận nộp bài thi cuối khóa?</h3>
+            <p id="submit-exam-summary" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button id="cancel-submit-exam-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">Kiểm tra lại</button>
+                <button id="confirm-submit-exam-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">Nộp bài ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Modal cảnh báo rời khỏi bài thi đang làm dở -->
+    <div id="leave-exam-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+            <h3 class="text-lg font-bold text-rose-600">Bạn đang làm bài thi cuối khóa!</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                Nếu bạn chuyển sang mục khác ngay bây giờ, toàn bộ đáp án đang làm dở sẽ bị mất và không được lưu lại. Bạn có chắc chắn muốn rời khỏi bài thi?
+            </p>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button id="cancel-leave-exam-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">Ở lại làm bài</button>
+                <button id="confirm-leave-exam-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Rời khỏi bài thi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Modal Bảng kiểm soát tiến trình học viên (Giáo viên) -->
+    <div id="students-dashboard-modal" class="fixed inset-0 z-[65] hidden items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Bảng kiểm soát tiến trình học viên</h3>
+                    <p id="dashboard-total-count" class="text-xs text-slate-500 mt-0.5">Tổng số học viên đã ghi nhận trên thiết bị: 0</p>
+                </div>
+                <button id="close-dashboard-btn" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="relative flex-1 max-w-md">
+                    <input type="text" id="dashboard-search-input" placeholder="Tìm theo Họ tên hoặc Số điện thoại..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <button id="export-csv-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition-colors shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Xuất danh sách CSV (Excel)
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-auto p-4">
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                <th class="py-3 px-3 text-center">STT</th>
+                                <th class="py-3 px-3">Họ và tên</th>
+                                <th class="py-3 px-3">Ngày sinh</th>
+                                <th class="py-3 px-3">Số điện thoại</th>
+                                <th class="py-3 px-3">Tiến độ học</th>
+                                <th class="py-3 px-3 text-center">Điểm thi (/30)</th>
+                                <th class="py-3 px-3 text-center">Trạng thái</th>
+                                <th class="py-3 px-3">Cập nhật lần cuối</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table-body" class="divide-y divide-slate-100 bg-white">
+                            <!-- Render tự động bằng JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+         * CẤU HÌNH BÀI THI CUỐI KHÓA & ĐỒNG BỘ GOOGLE SHEET (TÙY CHỌN)
+         * - Dán URL Web App từ Google Apps Script vào GOOGLE_SHEET_WEBHOOK_URL
+         *   để tự động ghi nhận tiến trình học viên về Google Sheet chung.
+         * ===================================================================== */
+        const GOOGLE_SHEET_WEBHOOK_URL = "";
+
+        const FINAL_EXAM_CONFIG = {
+            totalQuestions: 30,
+            passScore: 20
+        };
+
+        // Hàm trợ giúp tạo đối tượng câu hỏi gọn gàng
+        const mkQ = (q, options, correctIndex, explanation) => ({ q, options, correctIndex, explanation });
+
+        /* =====================================================================
+         * DỮ LIỆU KHÓA HỌC: 4 HỌC PHẦN • 17 BÀI HỌC • 170 CÂU TRẮC NGHIỆM
+         * - Thay thế giá trị `youtubeId` bằng link YouTube hoặc ID video thực tế của bạn.
+         * ===================================================================== */
+        const COURSE_DATA = {
+            title: "Khóa học Thực hành Ứng dụng AI",
+            modules: [
+                {
+                    id: "mod-1",
+                    title: "Học phần 1: Làm chủ ChatGPT & Gemini",
+                    lessons: [
+                        {
+                            id: "bai-1",
+                            title: "Bài 1: Cài đặt và sử dụng ChatGPT (trên điện thoại)",
+                            summary: "Hướng dẫn tải đúng ứng dụng ChatGPT chính chủ từ OpenAI trên iOS/Android, đăng nhập tài khoản và sử dụng các tính năng cơ bản như trò chuyện giọng nói, chụp ảnh hỏi bài.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Đơn vị phát hành ứng dụng ChatGPT chính chủ trên App Store và Google Play là ai?", ["OpenAI", "Meta", "Microsoft Mobile", "ChatAI Studio"], 0, "Ứng dụng ChatGPT chính chủ luôn ghi rõ nhà phát triển là OpenAI."),
+                                mkQ("Cách đăng nhập nhanh và an toàn nhất vào ứng dụng ChatGPT trên điện thoại là gì?", ["Đăng nhập bằng tài khoản Google hoặc Apple", "Chia sẻ mật khẩu qua tin nhắn", "Dùng ứng dụng bên thứ ba không rõ nguồn gốc", "Không cần tài khoản vẫn lưu được lịch sử vĩnh viễn"], 0, "Đăng nhập bằng Google/Apple giúp đồng bộ lịch sử trò chuyện giữa điện thoại và máy tính."),
+                                mkQ("Tính năng Voice Mode (biểu tượng tai nghe/sóng âm) trên ứng dụng ChatGPT điện thoại dùng để làm gì?", ["Trò chuyện trực tiếp bằng giọng nói hai chiều với AI", "Tải nhạc MP3 về máy", "Ghi âm cuộc gọi điện thoại", "Tăng âm lượng loa ngoài"], 0, "Voice Mode cho phép giao tiếp tự nhiên bằng giọng nói với ChatGPT."),
+                                mkQ("Bạn có thể gửi loại dữ liệu nào trong khung chat của ứng dụng ChatGPT di động?", ["Văn bản, hình ảnh chụp trực tiếp, ảnh thư viện và tệp tài liệu", "Chỉ gửi được văn bản không dấu", "Chỉ gửi được số điện thoại", "Chỉ gửi được đường link website"], 0, "Ứng dụng ChatGPT hỗ trợ đa phương thức: chữ, giọng nói, hình ảnh và tệp tin."),
+                                mkQ("Để tránh tải nhầm ứng dụng giả mạo thu phí khi cài ChatGPT trên điện thoại, bạn cần kiểm tra yếu tố nào?", ["Tên nhà phát hành 'OpenAI', lượt tải và đánh giá cao", "Biểu tượng có nhiều màu sắc rực rỡ nhất", "Ứng dụng yêu cầu nạp thẻ ngay khi mở", "Ứng dụng đứng cuối danh sách tìm kiếm"], 0, "Kiểm tra đúng nhà phát hành OpenAI là bước quan trọng nhất."),
+                                mkQ("Để bắt đầu một chủ đề hỏi đáp mới hoàn toàn không bị lẫn ngữ cảnh cũ, bạn nên làm gì?", ["Bấm nút 'Đoạn chat mới' (New Chat)", "Gỡ cài đặt ứng dụng", "Tắt nguồn điện thoại", "Đăng xuất tài khoản"], 0, "Tạo đoạn chat mới giúp AI không bị nhiễu bởi thông tin của chủ đề trước."),
+                                mkQ("Chức năng 'Lịch sử trò chuyện' (History) trên ChatGPT điện thoại có tác dụng gì?", ["Xem lại, tìm kiếm và tiếp tục các cuộc hội thoại trước đó", "Xóa toàn bộ ảnh trong máy", "Tăng dung lượng RAM điện thoại", "Tự động gửi tin nhắn cho bạn bè"], 0, "Mọi cuộc trò chuyện được lưu đồng bộ theo tài khoản để bạn tra cứu lại."),
+                                mkQ("Khi muốn ChatGPT dịch nhanh một trang tài liệu giấy trên điện thoại, cách tiện nhất là gì?", ["Chụp ảnh trang tài liệu gửi vào khung chat và yêu cầu dịch", "Gõ lại từng chữ bằng tay", "Đọc to toàn bộ tài liệu", "Gửi email cho nhà phát triển"], 0, "Tính năng nhận diện hình ảnh (Vision) giúp đọc và dịch văn bản trong ảnh rất nhanh."),
+                                mkQ("Tài khoản ChatGPT miễn phí trên điện thoại có sử dụng được tiếng Việt không?", ["Có, hỗ trợ hiểu và phản hồi tiếng Việt rất tốt", "Không, chỉ dùng được tiếng Anh", "Chỉ dùng được khi trả phí gói cao nhất", "Chỉ dịch được từng từ đơn lẻ"], 0, "ChatGPT hỗ trợ tiếng Việt mượt mà ngay cả trên phiên bản miễn phí."),
+                                mkQ("Thông tin nào KHÔNG nên nhập trực tiếp vào khung chat ChatGPT?", ["Mật khẩu ngân hàng, mã OTP và thông tin cá nhân nhạy cảm", "Câu hỏi kiến thức phổ thông", "Ý tưởng viết bài truyền thông", "Yêu cầu tóm tắt tài liệu công khai"], 0, "Luôn bảo mật dữ liệu nhạy cảm như mật khẩu, mã OTP, thông tin tài khoản ngân hàng.")
+                            ]
+                        },
+                        {
+                            id: "bai-2",
+                            title: "Bài 2: Cài đặt và sử dụng ChatGPT (trên máy tính)",
+                            summary: "Cách truy cập ChatGPT trên trình duyệt web (chatgpt.com), cài đặt ứng dụng Desktop và nắm vững nguyên tắc viết câu lệnh (Prompt) hiệu quả.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Địa chỉ trang web chính thức để sử dụng ChatGPT trên máy tính là gì?", ["chatgpt.com", "chatgpt-free.vn", "openai-chat.net", "gpt-download.org"], 0, "Tên miền chính thức của ChatGPT là chatgpt.com."),
+                                mkQ("Ưu điểm nổi bật khi dùng ChatGPT trên máy tính so với điện thoại là gì?", ["Màn hình rộng, dễ thao tác văn bản dài, tải tệp và sao chép sang Word/Excel", "Không cần kết nối Internet", "Tự động sửa lỗi phần cứng máy tính", "Không cần đăng nhập vẫn đồng bộ mọi thiết bị"], 0, "Máy tính tối ưu cho công việc văn phòng, xử lý bảng biểu và tài liệu dài."),
+                                mkQ("Trong khung nhập lệnh ChatGPT trên máy tính, tổ hợp phím nào dùng để xuống dòng mà CHƯA gửi câu lệnh?", ["Shift + Enter", "Enter", "Ctrl + W", "Alt + F4"], 0, "Nhấn Enter sẽ gửi ngay, còn Shift + Enter giúp xuống dòng trình bày câu lệnh rõ ràng."),
+                                mkQ("Một câu lệnh (Prompt) hiệu quả cho ChatGPT thường nên bao gồm các yếu tố nào?", ["Vai trò, bối cảnh, nhiệm vụ cụ thể và định dạng đầu ra mong muốn", "Chỉ cần 1 đến 2 từ khóa rời rạc", "Viết toàn bộ bằng chữ in hoa", "Không cần nêu mục tiêu"], 0, "Cung cấp rõ vai trò, bối cảnh và định dạng giúp AI trả lời chính xác gấp nhiều lần."),
+                                mkQ("Chức năng tải tệp (biểu tượng kẹp giấy / dấu cộng) trên ChatGPT máy tính cho phép làm gì?", ["Tải lên file PDF, Word, Excel, hình ảnh để AI phân tích và tóm tắt", "Gửi tệp cho người dùng khác", "Cài đặt hệ điều hành Windows", "Nén ổ cứng máy tính"], 0, "Bạn có thể đính kèm tài liệu trực tiếp để ChatGPT đọc hiểu và xử lý."),
+                                mkQ("Chế độ 'Trò chuyện tạm thời' (Temporary Chat) trên ChatGPT có đặc điểm gì?", ["Không lưu vào lịch sử trò chuyện và không dùng để ghi nhớ lâu dài", "Tự động chia sẻ công khai lên mạng", "Chỉ hoạt động trong 10 giây", "Khóa tài khoản sau khi đóng"], 0, "Temporary Chat giống chế độ ẩn danh, phù hợp khi cần hỏi nhanh không muốn lưu lịch sử."),
+                                mkQ("Khi ChatGPT đưa ra câu trả lời chưa đúng ý, bạn nên xử lý thế nào?", ["Phản hồi cụ thể điểm cần sửa và yêu cầu viết lại theo hướng mong muốn", "Đóng trình duyệt và không dùng nữa", "Mua máy tính mới", "Gửi lặp lại y nguyên câu hỏi 10 lần"], 0, "ChatGPT hoạt động theo cơ chế hội thoại, bạn càng góp ý rõ thì kết quả càng chuẩn."),
+                                mkQ("Nút 'Sao chép' (Copy) dưới mỗi câu trả lời của ChatGPT giúp ích gì?", ["Sao chép nhanh toàn bộ nội dung giữ nguyên định dạng văn bản", "Xóa câu trả lời đó", "Chuyển sang ngôn ngữ khác", "In trực tiếp ra giấy"], 0, "Nút Copy giúp lấy nội dung sạch để dán vào Word, email hoặc slide."),
+                                mkQ("Để cài ChatGPT thành ứng dụng riêng trên máy tính Windows/macOS, bạn nên tải từ đâu?", ["Trang chủ chính thức của OpenAI hoặc Microsoft Store", "Các trang chia sẻ phần mềm bẻ khóa", "Link quảng cáo pop-up", "Tin nhắn lạ trên mạng xã hội"], 0, "Luôn tải ứng dụng Desktop từ nguồn chính thức của OpenAI."),
+                                mkQ("Khi nhận được thông tin số liệu hoặc trích dẫn pháp luật từ ChatGPT, nguyên tắc quan trọng nhất là gì?", ["Luôn kiểm chứng lại với nguồn chính thống trước khi sử dụng", "Tin tưởng tuyệt đối 100% không cần đọc lại", "Sao chép và ban hành ngay lập tức", "Không bao giờ dùng AI để tra cứu"], 0, "AI có thể tạo thông tin chưa cập nhật hoặc sai lệch (ảo giác), cần kiểm chứng kỹ.")
+                            ]
+                        },
+                        {
+                            id: "bai-3",
+                            title: "Bài 3: Cá nhân hóa ChatGPT; Tạo dự án; Thêm ChatGPT vào Office",
+                            summary: "Thiết lập Custom Instructions (Hướng dẫn tùy chỉnh), quản lý công việc theo Dự án (Projects) và tích hợp ChatGPT hỗ trợ soạn thảo ngay trong Word/Excel.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Tính năng 'Hướng dẫn tùy chỉnh' (Custom Instructions) trong ChatGPT dùng để làm gì?", ["Thiết lập sẵn thông tin về bạn và phong cách trả lời mặc định cho mọi cuộc chat", "Đổi màu hình nền máy tính", "Tăng tốc độ mạng Internet", "Tự động trả lời tin nhắn Zalo"], 0, "Custom Instructions giúp bạn không phải lặp lại yêu cầu về văn phong, vai trò ở mỗi đoạn chat mới."),
+                                mkQ("Tính năng 'Bộ nhớ' (Memory) của ChatGPT giúp ích gì cho người dùng?", ["Ghi nhớ các sở thích, ngữ cảnh công việc quan trọng xuyên suốt các cuộc trò chuyện", "Tăng dung lượng ổ cứng máy tính", "Lưu trữ mật khẩu trình duyệt", "Tự động sao lưu ảnh điện thoại"], 0, "Memory giúp ChatGPT ngày càng hiểu rõ phong cách làm việc của bạn hơn."),
+                                mkQ("Tính năng 'Dự án' (Projects) trong ChatGPT phù hợp nhất để làm gì?", ["Nhóm các đoạn chat, tài liệu tham khảo và chỉ dẫn riêng theo từng đầu việc cụ thể", "Vẽ bản vẽ kiến trúc 3D", "Quản lý danh bạ điện thoại", "Chơi trò chơi trực tuyến"], 0, "Projects giúp tổ chức tài liệu và cuộc hội thoại gọn gàng theo từng dự án riêng biệt."),
+                                mkQ("Trong một Dự án (Project) trên ChatGPT, bạn có thể thêm những gì làm nền tảng kiến thức?", ["Các tệp tài liệu (PDF, Word, Excel) và hướng dẫn riêng cho dự án đó", "Chỉ thêm được 1 dòng tiêu đề", "Chỉ thêm được tệp âm thanh", "Không thêm được tệp nào"], 0, "Tải tài liệu mẫu và quy định vào Project giúp mọi đoạn chat bên trong bám sát ngữ cảnh."),
+                                mkQ("Cách phổ biến để tích hợp trợ lý ChatGPT trực tiếp vào Microsoft Word hoặc Excel là gì?", ["Cài đặt Add-in (Tiện ích bổ sung) từ Office Add-ins Store", "Chép file cài đặt vào thư mục Windows", "Đổi tên file Word thành .gpt", "Không thể kết hợp ChatGPT với Office"], 0, "Office Add-ins cho phép gọi AI hỗ trợ soạn thảo, dịch thuật và viết công thức ngay trong Word/Excel."),
+                                mkQ("Khi tích hợp ChatGPT vào Excel, AI có thể hỗ trợ mạnh nhất ở tác vụ nào?", ["Gợi ý công thức hàm (VLOOKUP, SUMIFS...), phân loại dữ liệu và tóm tắt bảng", "Tự động kết nối máy in", "Sửa lỗi màn hình xanh", "Tạo tài khoản ngân hàng"], 0, "AI giúp viết công thức phức tạp và xử lý văn bản trong bảng tính cực nhanh."),
+                                mkQ("Khi dùng ChatGPT hỗ trợ soạn thảo văn bản hành chính trong Word, bạn nên cung cấp gì trong Custom Instructions?", ["Văn phong chuẩn mực, cấu trúc văn bản hành chính Việt Nam và đối tượng đọc", "Chỉ ghi tên máy tính", "Không cần cung cấp thông tin gì", "Yêu cầu viết thật ngắn dưới 5 chữ"], 0, "Quy định rõ văn phong và cấu trúc giúp văn bản tạo ra sát thực tế công việc."),
+                                mkQ("Nếu muốn xóa một thông tin mà ChatGPT đã ghi nhớ nhầm trong Memory, bạn làm thế nào?", ["Vào Cài đặt → Cá nhân hóa → Quản lý bộ nhớ (Manage Memory) để xóa mục đó", "Phải xóa toàn bộ tài khoản Google", "Cài lại hệ điều hành", "Không thể xóa được"], 0, "Người dùng hoàn toàn kiểm soát và xóa từng mục trong phần Manage Memory."),
+                                mkQ("Lợi ích lớn nhất của việc cá nhân hóa ChatGPT đối với giáo viên hoặc nhân viên văn phòng là gì?", ["Tiết kiệm thời gian lặp lại câu lệnh và nhận được kết quả đồng nhất về chất lượng", "Làm máy tính chạy nhanh hơn", "Miễn phí bản quyền Windows", "Không cần kết nối Wi-Fi"], 0, "Cá nhân hóa biến ChatGPT thành trợ lý hiểu đúng chuyên môn của riêng bạn."),
+                                mkQ("Khi cài tiện ích bổ sung (Add-in) ChatGPT cho Office, điều gì cần lưu ý?", ["Kiểm tra quyền truy cập, đánh giá uy tín và chính sách chi phí/API của Add-in", "Cài tất cả Add-in miễn phí không cần xem", "Tắt phần mềm diệt virus trước khi cài", "Chia sẻ tài khoản Microsoft cho người lạ"], 0, "Nhiều Add-in yêu cầu API key hoặc giới hạn lượt dùng, nên kiểm tra kỹ nguồn uy tín.")
+                            ]
+                        },
+                        {
+                            id: "bai-4",
+                            title: "Bài 4: Cài đặt và sử dụng Gemini (trên điện thoại)",
+                            summary: "Cài đặt Google Gemini trên Android/iOS, kích hoạt Gemini Live trò chuyện tiếng Việt tự nhiên và kết nối với hệ sinh thái Google.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Trợ lý AI Gemini được phát triển bởi tập đoàn công nghệ nào?", ["Google", "OpenAI", "Apple", "Amazon"], 0, "Gemini là mô hình và trợ lý trí tuệ nhân tạo chủ lực của Google."),
+                                mkQ("Trên điện thoại Android, bạn có thể cài đặt Gemini ở đâu?", ["Google Play Store (và có thể đặt làm trợ lý mặc định thay Google Assistant)", "Chỉ cài được qua USB từ máy tính", "Không hỗ trợ điện thoại Android", "Chỉ chạy trên máy tính bảng"], 0, "Trên Android, ứng dụng Google Gemini tải trực tiếp từ CH Play."),
+                                mkQ("Trên iPhone (iOS), người dùng sử dụng Gemini bằng cách nào?", ["Tải ứng dụng Google Gemini chính chủ trên App Store hoặc dùng trình duyệt", "Không thể dùng trên iPhone", "Phải bẻ khóa (Jailbreak) máy", "Chỉ dùng được qua tin nhắn SMS"], 0, "Google đã phát hành ứng dụng Gemini riêng biệt trên App Store cho iOS."),
+                                mkQ("Tính năng 'Gemini Live' trên điện thoại cho phép người dùng làm gì?", ["Trò chuyện thoại tự nhiên, ngắt lời linh hoạt và thảo luận ý tưởng trực tiếp", "Phát livestream bán hàng lên Facebook", "Gọi điện thoại miễn phí không cần SIM", "Xem truyền hình trực tiếp"], 0, "Gemini Live hỗ trợ hội thoại giọng nói mượt mà, thậm chí chia sẻ camera/màn hình để hỏi trực tiếp."),
+                                mkQ("Điểm mạnh nổi bật của Gemini khi sử dụng bằng tài khoản Google cá nhân là gì?", ["Kết nối liền mạch với Gmail, Google Drive, Docs, YouTube và Google Maps", "Chơi game đồ họa 3D nặng", "Thay thế hoàn toàn ứng dụng ngân hàng", "Chỉnh sửa phần cứng điện thoại"], 0, "Tích hợp sâu với Google Workspace là lợi thế lớn nhất của Gemini."),
+                                mkQ("Khi chụp ảnh một bông hoa, món ăn hoặc bài tập gửi lên Gemini điện thoại, AI có thể làm gì?", ["Nhận diện nội dung trong ảnh, giải thích kiến thức và gợi ý hướng dẫn chi tiết", "Chỉ lưu ảnh vào thư viện", "Không thể đọc được hình ảnh", "Tự động đăng ảnh lên mạng xã hội"], 0, "Gemini là mô hình đa phương thức, hiểu rất tốt hình ảnh và chữ viết trong ảnh."),
+                                mkQ("Để yêu cầu Gemini tìm và tóm tắt một video YouTube ngay trên điện thoại, bạn có thể làm gì?", ["Dán đường link video YouTube vào khung chat và yêu cầu tóm tắt các ý chính", "Tải file video về rồi gửi qua Bluetooth", "Chụp 100 ảnh màn hình video", "Không thể tóm tắt video YouTube"], 0, "Gemini tích hợp tiện ích YouTube nên có thể đọc và tóm tắt nội dung video rất nhanh."),
+                                mkQ("Để đảm bảo quyền riêng tư khi sử dụng Gemini, người dùng có thể quản lý lịch sử hoạt động ở đâu?", ["Mục 'Hoạt động trên các ứng dụng Gemini' (Gemini Apps Activity)", "Mục Cài đặt Bluetooth", "Mục Quản lý danh bạ", "Không thể xem hay tắt lịch sử"], 0, "Google cho phép xem, xóa hoặc tạm dừng lưu lịch sử trong Gemini Apps Activity."),
+                                mkQ("Khi giao tiếp bằng giọng nói tiếng Việt với Gemini trên điện thoại, bạn nên lưu ý điều gì?", ["Nói rõ ràng, nêu cụ thể yêu cầu và hạn chế tiếng ồn nền lớn", "Phải nói thật nhanh không ngắt nghỉ", "Chỉ được dùng tiếng Anh", "Phải tắt kết nối Internet"], 0, "Âm thanh rõ ràng giúp nhận diện giọng nói chính xác hơn."),
+                                mkQ("Bạn có thể dùng cùng một tài khoản Google để đồng bộ lịch sử Gemini giữa điện thoại và máy tính không?", ["Có, mọi đoạn chat được đồng bộ tự động theo tài khoản Google", "Không, mỗi thiết bị là một tài khoản riêng", "Chỉ đồng bộ được khi mua điện thoại mới", "Chỉ đồng bộ được hình ảnh"], 0, "Đăng nhập chung 1 tài khoản Google sẽ tự động đồng bộ toàn bộ cuộc trò chuyện.")
+                            ]
+                        },
+                        {
+                            id: "bai-5",
+                            title: "Bài 5: Cài đặt và sử dụng Gemini (trên máy tính)",
+                            summary: "Khai thác toàn diện Gemini trên web (gemini.google.com): xuất nội dung sang Google Docs/Gmail, phân tích tệp lớn, sử dụng Canvas và Deep Research.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Địa chỉ truy cập chính thức của Google Gemini trên trình duyệt máy tính là gì?", ["gemini.google.com", "gemini-ai.vn", "google-gpt.com", "bard-download.org"], 0, "Bạn chỉ cần mở trình duyệt và vào gemini.google.com để sử dụng."),
+                                mkQ("Nút 'Xuất sang Google Tài liệu' (Export to Docs) dưới câu trả lời của Gemini có tác dụng gì?", ["Tạo ngay một file Google Docs mới chứa toàn bộ nội dung AI vừa viết", "Xóa hết tài liệu trên Google Drive", "Tải ứng dụng Word về máy", "In ngay ra máy in"], 0, "Chỉ với 1 cú nhấp chuột, bài viết hoặc kế hoạch được chuyển thẳng sang Google Docs."),
+                                mkQ("Khi Gemini tạo ra một bảng dữ liệu (ví dụ: lịch trình, bảng chi phí), bạn có thể xuất trực tiếp sang ứng dụng nào?", ["Google Trang tính (Google Sheets)", "Microsoft Paint", "Windows Media Player", "Google Photos"], 0, "Gemini có nút 'Xuất sang Trang tính' giúp chuyển bảng dữ liệu sang Google Sheets giữ nguyên cột dòng."),
+                                mkQ("Tính năng 'Canvas' trong Gemini trên máy tính dùng để làm gì?", ["Không gian làm việc song song giúp chỉnh sửa văn bản dài hoặc viết và xem trước mã nguồn trực tiếp", "Tạo khung tranh sơn dầu vật lý", "Quét virus máy tính", "Ghi âm cuộc họp"], 0, "Canvas cho phép biên tập từng đoạn văn bản hoặc xem trước ứng dụng web/code ngay bên cạnh khung chat."),
+                                mkQ("Tính năng 'Deep Research' của Gemini hữu ích nhất khi nào?", ["Cần nghiên cứu sâu một chủ đề, tổng hợp từ nhiều nguồn web thành báo cáo chi tiết có trích dẫn", "Cần đổi hình nền desktop", "Cần gửi tin nhắn ngắn 1 câu", "Cần tắt máy tính từ xa"], 0, "Deep Research tự động lập kế hoạch tìm kiếm, duyệt hàng chục nguồn web và tổng hợp báo cáo hoàn chỉnh."),
+                                mkQ("Khi gõ ký tự '@' trong khung chat Gemini trên máy tính, điều gì sẽ xảy ra?", ["Gọi nhanh các tiện ích mở rộng như @Google Drive, @Gmail, @YouTube, @Google Docs", "Gắn thẻ bạn bè Facebook", "Xóa toàn bộ nội dung vừa gõ", "Đóng trình duyệt"], 0, "Dùng ký tự @ giúp chỉ định chính xác công cụ Google mà bạn muốn Gemini tra cứu."),
+                                mkQ("Nút 'Kiểm tra lại câu trả lời' (biểu tượng chữ G - Double-check response) trong Gemini dùng để làm gì?", ["Đối chiếu thông tin AI vừa viết với kết quả tìm kiếm Google để kiểm chứng độ chính xác", "Dịch sang tiếng Nhật", "Tăng cỡ chữ văn bản", "Chia sẻ bài viết lên YouTube"], 0, "Tính năng kiểm chứng đánh dấu màu giúp người dùng biết thông tin nào có nguồn xác thực trên Google."),
+                                mkQ("Gemini trên máy tính có cho phép tải lên nhiều tệp PDF, Word hoặc ảnh cùng lúc để phân tích không?", ["Có, thông qua nút dấu cộng (+) chọn tải tệp từ máy tính hoặc từ Google Drive", "Không, chỉ nhập được văn bản", "Chỉ tải được file ảnh đuôi .bmp", "Chỉ tải được tối đa 1 dòng chữ"], 0, "Gemini hỗ trợ cửa sổ ngữ cảnh lớn, xử lý tốt tài liệu dài trực tiếp từ máy tính hoặc Drive."),
+                                mkQ("Để ghim (Pin) một cuộc trò chuyện quan trọng lên đầu danh sách bên trái của Gemini, bạn làm gì?", ["Bấm biểu tượng ba chấm cạnh tên đoạn chat và chọn 'Ghim' (Pin)", "Đổi tên tài khoản Google", "Gửi email cho chính mình", "Không thể ghim đoạn chat"], 0, "Ghim giúp giữ các đoạn chat hay dùng nhất luôn ở vị trí dễ tìm."),
+                                mkQ("Tính năng 'Tạo bản nháp trong Gmail' (Draft in Gmail) của Gemini giúp tiết kiệm thời gian ở bước nào?", ["Chuyển nội dung email AI soạn thẳng vào mục Thư nháp của Gmail để bạn kiểm tra và gửi", "Tự động gửi email cho toàn bộ danh bạ không cần duyệt", "Xóa thư rác trong Gmail", "Đổi mật khẩu Gmail"], 0, "Nội dung được đưa vào bản nháp Gmail để bạn rà soát trước khi bấm gửi.")
+                            ]
+                        },
+                        {
+                            id: "bai-6",
+                            title: "Bài 6: Cá nhân hóa Gemini; Tạo Kỹ năng",
+                            summary: "Thiết lập thông tin cá nhân hóa (Saved Info) và xây dựng các Gems (Trợ lý chuyên biệt/Kỹ năng riêng) trong Gemini phục vụ công việc lặp lại.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Trong Google Gemini, tính năng tạo trợ lý chuyên biệt theo kỹ năng riêng có tên gọi là gì?", ["Gems (Trình quản lý Gem)", "Extensions Shop", "Play Store", "Chrome Tabs"], 0, "Gems cho phép bạn tạo các trợ lý AI tùy chỉnh với vai trò, kiến thức và quy tắc riêng."),
+                                mkQ("Mục 'Thông tin đã lưu' (Saved Info) trong Cài đặt Gemini có chức năng gì?", ["Lưu các thông tin cá nhân, nghề nghiệp, sở thích trình bày để Gemini áp dụng cho mọi câu trả lời", "Lưu mật khẩu các trang web", "Lưu video tải từ YouTube", "Lưu lịch sử duyệt web Chrome"], 0, "Saved Info giúp Gemini luôn ghi nhớ bối cảnh và phong cách mong muốn của bạn."),
+                                mkQ("Khi tạo một Gem (Kỹ năng) mới, thành phần quan trọng nhất cần nhập là gì?", ["Tên Gem và Chỉ dẫn chi tiết (Instructions) quy định vai trò, cách làm việc và định dạng đầu ra", "Chỉ cần nhập số điện thoại", "Chỉ cần chọn màu biểu tượng", "Không cần nhập gì cả"], 0, "Phần Instructions (Chỉ dẫn) quyết định hoàn toàn năng lực và phong cách của Gem."),
+                                mkQ("Ngoài phần Chỉ dẫn (Instructions), bạn có thể bổ sung gì vào một Gem để nó trả lời sát thực tế công việc hơn?", ["Tải lên các tệp kiến thức tham khảo (PDF, Docs, bảng biểu quy định...)", "Cài thêm trò chơi", "Kết nối máy quét vân tay", "Chỉ gõ được 100 ký tự"], 0, "Tải tài liệu chuẩn (Knowledge files) giúp Gem tra cứu đúng dữ liệu nội bộ của bạn."),
+                                mkQ("Nút 'Sử dụng Gemini để viết lại chỉ dẫn' (biểu tượng cây đũa thần) khi tạo Gem có tác dụng gì?", ["Tự động mở rộng và chuẩn hóa câu lệnh ngắn gọn của bạn thành bản chỉ dẫn chuyên nghiệp", "Xóa trắng toàn bộ nội dung đã viết", "Dịch chỉ dẫn sang mã nhị phân", "Đăng Gem lên mạng công khai"], 0, "Công cụ viết lại chỉ dẫn giúp người mới cũng tạo được Gem chất lượng cao."),
+                                mkQ("Ví dụ nào sau đây là ứng dụng thực tế phù hợp nhất để tạo một Gem riêng?", ["Trợ lý soạn giáo án chuẩn chương trình mới hoặc Trợ lý viết bài truyền thông theo mẫu cơ quan", "Chỉ dùng để hỏi hôm nay là thứ mấy", "Dùng để bật/tắt đèn pin", "Dùng để tính 1 + 1"], 0, "Gem phát huy tối đa sức mạnh với các công việc chuyên môn lặp lại thường xuyên."),
+                                mkQ("Trước khi lưu chính thức một Gem mới tạo, bạn có thể làm gì ở khung bên phải màn hình?", ["Chạy thử nghiệm (Preview) bằng cách đặt câu hỏi để kiểm tra và tinh chỉnh chỉ dẫn", "Bắt buộc phải thanh toán phí xuất bản", "Phải gửi duyệt trong 7 ngày", "Không thể thử trước khi lưu"], 0, "Khung Preview giúp kiểm tra ngay phản hồi của Gem và chỉnh sửa kịp thời."),
+                                mkQ("Sau khi đã tạo và lưu một Gem, bạn có thể chỉnh sửa lại chỉ dẫn hoặc thêm tài liệu cho Gem đó không?", ["Có, vào Trình quản lý Gem chọn biểu tượng chỉnh sửa bất kỳ lúc nào", "Không, tạo xong là cố định vĩnh viễn", "Chỉ sửa được 1 lần duy nhất", "Phải xóa tài khoản mới sửa được"], 0, "Bạn có thể cập nhật chỉ dẫn và tài liệu cho Gem bất cứ khi nào quy trình thay đổi."),
+                                mkQ("Sự khác nhau cơ bản giữa một cuộc chat thông thường và việc sử dụng Gem là gì?", ["Gem lưu sẵn vai trò, quy tắc và tài liệu nền để tái sử dụng nhiều lần mà không cần nhắc lại", "Gem không dùng được tiếng Việt", "Chat thông thường không thể trả lời câu hỏi", "Gem chỉ hoạt động khi mất mạng"], 0, "Gem giống như một nhân sự chuyên trách đã được đào tạo sẵn quy trình."),
+                                mkQ("Để một Gem soạn thảo nội dung không bị lan man, bạn nên ghi rõ điều gì trong Instructions?", ["Ràng buộc rõ: độ dài, giọng văn, bố cục từng mục và những điều tuyệt đối không được làm", "Chỉ ghi 'Hãy làm thật tốt'", "Để trống phần hướng dẫn", "Viết thật nhiều biểu tượng cảm xúc"], 0, "Ràng buộc càng rõ ràng thì kết quả từ Gem càng nhất quán và ít phải sửa.")
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "mod-2",
+                    title: "Học phần 2: Sáng tạo Hình ảnh & Infographic",
+                    lessons: [
+                        {
+                            id: "bai-7",
+                            title: "Bài 7: Hướng dẫn tạo ảnh",
+                            summary: "Nguyên tắc xây dựng câu lệnh tạo ảnh (Image Prompt) chuẩn đẹp: chủ thể, bối cảnh, ánh sáng, phong cách nghệ thuật và tỷ lệ khung hình.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Một câu lệnh tạo ảnh AI (Image Prompt) chất lượng thường gồm những thành phần chính nào?", ["Chủ thể, hành động/tư thế, bối cảnh, ánh sáng, góc máy và phong cách nghệ thuật", "Chỉ cần 1 từ duy nhất", "Chỉ cần ghi ngày tháng năm", "Chỉ cần ghi tên phần mềm"], 0, "Mô tả đầy đủ chủ thể, bối cảnh, ánh sáng và phong cách giúp AI dựng ảnh sát ý tưởng nhất."),
+                                mkQ("Từ khóa phong cách 'Photorealistic' hoặc 'Ảnh chụp chân thực' trong câu lệnh tạo ảnh mang ý nghĩa gì?", ["Tạo ảnh chân thực như chụp bằng máy ảnh chuyên nghiệp", "Tạo tranh vẽ bút chì đen trắng", "Tạo ảnh hoạt hình 2D đơn giản", "Tạo biểu đồ cột"], 0, "Photorealistic định hướng AI tạo chi tiết ánh sáng, chất liệu giống ảnh chụp thật."),
+                                mkQ("Để tạo ảnh nền cho bài thuyết trình PowerPoint hoặc video YouTube, tỷ lệ khung hình nào phù hợp nhất?", ["16:9 (khung ngang)", "9:16 (khung dọc)", "1:1 (khung vuông)", "4:5 (khung đứng)"], 0, "Tỷ lệ 16:9 là chuẩn màn hình ngang cho slide và YouTube."),
+                                mkQ("Tỷ lệ khung hình 9:16 thường được dùng cho nền tảng nào?", ["TikTok, Facebook Reels, YouTube Shorts (video/ảnh dọc điện thoại)", "Màn hình tivi ngang", "Băng rôn ngang ngoài trời", "Ảnh đại diện hình vuông"], 0, "Khung dọc 9:16 hiển thị tràn màn hình trên điện thoại di động."),
+                                mkQ("Yếu tố ánh sáng như 'Ánh sáng giờ vàng (Golden hour)' tạo ra cảm giác gì cho bức ảnh?", ["Ánh nắng ấm áp, dịu nhẹ, chiều sâu cảm xúc như lúc bình minh hoặc hoàng hôn", "Ánh sáng tối đen hoàn toàn", "Ánh sáng đèn nhấp nháy sân khấu", "Không ảnh hưởng gì đến ảnh"], 0, "Mô tả ánh sáng là bí quyết giúp ảnh AI trông có hồn và chuyên nghiệp hơn hẳn."),
+                                mkQ("Khi AI tạo ra bức ảnh có chi tiết thừa hoặc chưa đúng bố cục, bạn nên làm gì?", ["Điều chỉnh lại câu lệnh cụ thể hơn hoặc yêu cầu chỉnh sửa trực tiếp vùng chưa ưng ý", "Từ bỏ không dùng AI tạo ảnh nữa", "Tăng độ sáng màn hình máy tính", "Lưu ảnh lỗi đó đi in khổ lớn"], 0, "Tinh chỉnh câu lệnh theo từng vòng lặp giúp hoàn thiện bức ảnh nhanh chóng."),
+                                mkQ("Mô tả góc máy 'Cận cảnh (Close-up)' và 'Toàn cảnh (Wide shot)' khác nhau thế nào?", ["Close-up tập trung chi tiết khuôn mặt/vật thể; Wide shot lấy rộng cả không gian xung quanh", "Cả hai đều giống hệt nhau", "Wide shot chỉ chụp đen trắng", "Close-up chỉ dùng cho tranh hoạt hình"], 0, "Chọn đúng góc máy giúp truyền tải đúng thông điệp thị giác."),
+                                mkQ("Khi muốn tạo ảnh có chứa chữ tiếng Việt sắc nét ngay trong ảnh, cần lưu ý điều gì?", ["Đặt đoạn chữ cần hiển thị ngắn gọn trong dấu ngoặc kép và kiểm tra kỹ lỗi dấu tiếng Việt", "Viết đoạn văn dài 500 chữ vào ảnh", "Không cần kiểm tra lại chính tả", "Gõ chữ không dấu"], 0, "Chữ ngắn gọn trong ngoặc kép giúp mô hình thế hệ mới (như Imagen/GPT Image) hiển thị chính xác hơn."),
+                                mkQ("Phong cách '3D Pixar / Hoạt hình 3D' thường phù hợp nhất với loại nội dung nào?", ["Minh họa giáo dục trẻ em, nhân vật thương hiệu thân thiện, truyền thông vui nhộn", "Hồ sơ pháp lý hành chính", "Ảnh thẻ căn cước công dân", "Bản đồ địa chính"], 0, "Phong cách 3D dễ thương tạo thiện cảm và thu hút ánh nhìn trên mạng xã hội."),
+                                mkQ("Về đạo đức và bản quyền khi tạo ảnh AI, điều nào sau đây cần tránh?", ["Tạo ảnh giả mạo khuôn mặt người khác gây hiểu lầm hoặc vi phạm thuần phong mỹ tục", "Tạo ảnh minh họa bài giảng", "Tạo ảnh nền thuyết trình", "Tạo ảnh ý tưởng thiết kế sản phẩm"], 0, "Luôn sử dụng AI tạo ảnh có trách nhiệm, tôn trọng quyền riêng tư và pháp luật.")
+                            ]
+                        },
+                        {
+                            id: "bai-8",
+                            title: "Bài 8: Tạo ảnh từ mẫu có trước",
+                            summary: "Kỹ thuật dùng ảnh tham chiếu (Image-to-Image): giữ nguyên nhân vật/sản phẩm, thay đổi trang phục, bối cảnh hoặc chuyển đổi phong cách đồng nhất.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Kỹ thuật 'Tạo ảnh từ mẫu có trước' (Image-to-Image / Reference Image) nghĩa là gì?", ["Tải lên một ảnh gốc làm tham chiếu rồi yêu cầu AI biến đổi bối cảnh, phong cách hoặc chi tiết mới", "Chỉ dùng văn bản không có ảnh", "Cắt ghép thủ công bằng kéo", "Chụp màn hình máy tính"], 0, "Ảnh mẫu giúp AI bám sát bố cục, khuôn mặt hoặc kiểu dáng sản phẩm có sẵn."),
+                                mkQ("Ứng dụng thực tế phổ biến nhất của tạo ảnh từ mẫu có trước trong bán hàng online là gì?", ["Chụp ảnh sản phẩm đơn giản rồi dùng AI thay phông nền studio chuyên nghiệp", "Xóa toàn bộ ảnh sản phẩm", "Chỉ tạo ảnh phong cảnh không có sản phẩm", "Thay đổi giá bán trên hóa đơn"], 0, "AI giúp biến ảnh chụp sản phẩm bình thường thành ảnh quảng cáo sang trọng chỉ trong vài giây."),
+                                mkQ("Để giữ nguyên khuôn mặt nhân vật từ ảnh mẫu khi ghép sang bối cảnh mới, ảnh mẫu tải lên cần đạt yêu cầu nào?", ["Ảnh rõ nét, đủ sáng, nhìn rõ mặt, không bị mờ nhòe hay che khuất", "Ảnh chụp ngược sáng tối đen", "Ảnh chụp từ rất xa không rõ mặt", "Ảnh bị vỡ hạt nặng"], 0, "Chất lượng ảnh tham chiếu càng rõ thì độ giống của ảnh kết quả càng cao."),
+                                mkQ("Khi muốn giữ nguyên bố cục một poster mẫu nhưng đổi nội dung sang chủ đề của mình, câu lệnh cần nêu rõ điều gì?", ["Giữ nguyên bố cục, tông màu tham khảo nhưng thay đổi chủ thể, văn bản và chi tiết mới cụ thể", "Chỉ gõ 'Làm giống thế này'", "Không cần gửi ảnh mẫu", "Yêu cầu giữ nguyên cả tên thương hiệu cũ"], 0, "Nêu rõ phần giữ lại và phần thay đổi giúp tránh sao chép máy móc và đúng ý đồ."),
+                                mkQ("Chuyển đổi một bức ảnh chụp chân dung thật sang phong cách tranh màu nước hoặc hoạt hình 3D gọi là gì?", ["Chuyển đổi phong cách (Style Transfer)", "Nén dung lượng ảnh", "Cắt xén khung hình", "Tăng âm lượng video"], 0, "Style Transfer giữ lại đường nét nhận diện của ảnh gốc nhưng khoác lên chất liệu nghệ thuật mới."),
+                                mkQ("Khi ghép sản phẩm thật vào bối cảnh AI mới, chi tiết nào quyết định bức ảnh nhìn có 'thật' hay không?", ["Ánh sáng, bóng đổ và tỷ lệ kích thước giữa sản phẩm với khung cảnh xung quanh", "Tên tệp ảnh dài hay ngắn", "Thời gian tải ảnh lên", "Độ lớn phông chữ trên trình duyệt"], 0, "Yêu cầu AI đồng bộ ánh sáng và bóng đổ tự nhiên giúp sản phẩm hòa quyện vào nền."),
+                                mkQ("Để tạo một bộ nhiều ảnh có CÙNG MỘT NHÂN VẬT ở nhiều tư thế/hoàn cảnh khác nhau, bạn nên làm gì?", ["Dùng cùng 1 ảnh nhân vật gốc làm ảnh tham chiếu xuyên suốt các câu lệnh", "Mỗi lần tạo một mô tả hoàn toàn khác", "Không tải ảnh mẫu lên", "Đổi công cụ ngẫu nhiên mỗi ảnh"], 0, "Dùng ảnh tham chiếu cố định (Character Reference) là chìa khóa tạo sự đồng nhất nhân vật."),
+                                mkQ("Nếu AI làm biến dạng logo hoặc chữ in trên bao bì sản phẩm mẫu, bạn nên xử lý thế nào?", ["Yêu cầu giữ nguyên chính xác chi tiết sản phẩm gốc, hoặc ghép lại lớp logo sắc nét bằng Canva", "Bỏ qua lỗi sai trên bao bì và đăng luôn", "Xóa luôn sản phẩm khỏi ảnh", "Thu nhỏ ảnh thật bé để không ai thấy"], 0, "Kết hợp AI tạo nền và Canva tinh chỉnh logo/chữ là quy trình chuẩn chuyên nghiệp."),
+                                mkQ("Khi dùng ảnh mẫu có người thật để chỉnh sửa bằng AI, quy tắc quan trọng là gì?", ["Chỉ sử dụng ảnh của bản thân hoặc ảnh đã được sự đồng ý hợp pháp", "Lấy ảnh bất kỳ ai trên mạng để ghép quảng cáo", "Không cần xin phép chủ nhân bức ảnh", "Dùng ảnh có bản quyền đóng dấu mờ"], 0, "Tôn trọng quyền hình ảnh cá nhân và bản quyền là yêu cầu bắt buộc."),
+                                mkQ("Lợi ích lớn nhất của việc tạo ảnh từ mẫu có trước so với tạo ảnh hoàn toàn từ chữ là gì?", ["Kiểm soát chặt chẽ hơn về bố cục, nhận diện sản phẩm và tính nhất quán hình ảnh", "Không cần dùng Internet", "Tự động in ra giấy ảnh", "Không cần gõ bất kỳ yêu cầu nào"], 0, "Ảnh mẫu đóng vai trò khung định hướng trực quan mà văn bản thuần khó mô tả hết.")
+                            ]
+                        },
+                        {
+                            id: "bai-9",
+                            title: "Bài 9: Tạo infor từ một nội dung, kế hoạch hoặc văn bản bất kỳ",
+                            summary: "Quy trình biến một văn bản dài, kế hoạch hoặc báo cáo thành Infographic trực quan, cô đọng, dễ đọc chỉ qua 2 bước: Tóm tắt cấu trúc bằng AI và Dựng hình Infographic.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Infographic (Đồ họa thông tin) là gì?", ["Hình thức trình bày thông tin, số liệu hoặc quy trình bằng hình ảnh, biểu tượng và chữ cô đọng giúp người xem hiểu nhanh", "Một văn bản dài 10 trang toàn chữ", "Một tệp ghi âm bài giảng", "Một bảng tính chưa định dạng"], 0, "Infographic kết hợp thị giác và thông tin tinh gọn để tăng khả năng ghi nhớ."),
+                                mkQ("Bước đầu tiên và quan trọng nhất khi chuyển một văn bản/kế hoạch dài thành Infographic là gì?", ["Dùng AI (ChatGPT/Gemini) đọc văn bản, chắt lọc các ý cốt lõi và chia thành các mục ngắn gọn", "Chép nguyên toàn bộ 5 trang chữ dán vào 1 bức ảnh", "Chọn màu nền thật chói trước", "Xóa hết số liệu quan trọng"], 0, "Infographic thất bại nếu nhồi nhét quá nhiều chữ; phải tóm tắt thành khung ý chính trước."),
+                                mkQ("Cấu trúc bố cục chuẩn của một Infographic hiệu quả thường gồm mấy phần chính?", ["3 phần: Tiêu đề nổi bật (Header), Nội dung các khối ý chính (Body) và Kết luận/Nguồn thông tin (Footer)", "Chỉ có duy nhất 1 đoạn văn dài", "Chỉ có hình nền không có chữ", "10 tiêu đề khác nhau ngang hàng"], 0, "Bố cục 3 phần rõ ràng dẫn dắt mắt người đọc từ trên xuống dưới một cách tự nhiên."),
+                                mkQ("Loại bố cục Infographic nào phù hợp nhất khi trình bày một kế hoạch theo các giai đoạn thời gian?", ["Bố cục Dòng thời gian (Timeline) hoặc Quy trình các bước (Step-by-step)", "Bố cục So sánh 2 cột đối lập", "Bố cục Bản đồ địa lý", "Bố cục Đám mây từ ngữ"], 0, "Timeline/Step-by-step thể hiện trình tự thời gian và tiến độ kế hoạch trực quan nhất."),
+                                mkQ("Khi yêu cầu AI chuyển kế hoạch thành kịch bản Infographic, bạn nên yêu cầu giới hạn nội dung mỗi mục thế nào?", ["Tiêu đề ngắn gọn, mỗi ý giải thích chỉ 1–2 dòng súc tích kèm gợi ý biểu tượng (icon) minh họa", "Mỗi mục viết dài ít nhất 200 từ", "Không cần dùng tiêu đề phụ", "Chỉ viết bằng tiếng nước ngoài"], 0, "Chữ càng súc tích kết hợp icon minh họa thì Infographic càng thoáng và dễ đọc."),
+                                mkQ("Nguyên tắc phối màu an toàn để Infographic trông chuyên nghiệp, không bị rối mắt là gì?", ["Chọn 1 màu chủ đạo, 1–2 màu nhấn và nền sáng/trung tính có độ tương phản chữ cao", "Dùng ít nhất 12 màu rực rỡ khác nhau", "Chữ màu vàng nhạt trên nền trắng", "Mỗi dòng chữ một màu khác nhau"], 0, "Giới hạn bảng màu (2–3 màu chính) và đảm bảo độ tương phản giúp người xem đọc thoải mái."),
+                                mkQ("Công cụ nào thường được kết hợp rất hiệu quả để dựng Infographic từ nội dung AI đã tóm tắt?", ["Canva, Napkin AI, Gamma hoặc tạo ảnh Infographic trực tiếp bằng AI tạo ảnh", "Microsoft Notepad", "Máy tính bỏ túi Calculator", "Trình phát nhạc"], 0, "Canva, Napkin AI hay các mô hình tạo ảnh AI mới đều dựng Infographic cực nhanh."),
+                                mkQ("Vì sao khoảng trắng (White space) lại rất quan trọng trong thiết kế Infographic?", ["Giúp mắt người đọc được nghỉ, phân tách rõ các khối nội dung và tăng tính thẩm mỹ", "Làm tốn diện tích vô ích", "Chứng tỏ thiếu thông tin", "Chỉ dùng khi không có ảnh minh họa"], 0, "Khoảng trắng hợp lý giúp thiết kế sang trọng và dễ tiếp nhận thông tin hơn."),
+                                mkQ("Sau khi AI tạo xong Infographic từ văn bản, bước kiểm tra cuối cùng trước khi chia sẻ là gì?", ["Rà soát chính xác số liệu, ngày tháng, chính tả dấu tiếng Việt và căn lề bố cục", "Đăng ngay mà không cần đọc lại", "Giảm độ phân giải ảnh xuống thật mờ", "Xóa tiêu đề chính"], 0, "Số liệu và chính tả tiếng Việt là hai lỗi dễ gặp nhất cần kiểm tra kỹ."),
+                                mkQ("Khi chia sẻ Infographic lên Facebook/Zalo để người dùng điện thoại đọc dễ dàng, kích thước nào tối ưu nhất?", ["Khổ dọc (như 9:16, 4:5 hoặc A4 dọc) với cỡ chữ đủ lớn", "Khổ ngang siêu dài và hẹp", "Ảnh nhỏ 200x200 pixel", "Gửi dưới dạng file mã nguồn"], 0, "Khổ dọc hiển thị lớn trên màn hình điện thoại giúp người xem không phải phóng to quá nhiều.")
+                            ]
+                        },
+                        {
+                            id: "bai-10",
+                            title: "Bài 10: Tạo Infor tuyên truyền, Infor bán hàng",
+                            summary: "Ứng dụng tư duy truyền thông vào thiết kế Infographic tuyên truyền (chính sách, cộng đồng, giáo dục) và Infographic bán hàng (chuyển đổi cao, có CTA rõ ràng).",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Mục tiêu cốt lõi của một Infographic tuyên truyền (cộng đồng, pháp luật, y tế, giáo dục) là gì?", ["Truyền tải thông điệp chính xác, dễ hiểu, dễ nhớ để nâng cao nhận thức và hành động đúng", "Gây tò mò giật gân sai sự thật", "Nhồi nhét thật nhiều thuật ngữ chuyên ngành khó hiểu", "Chỉ để trang trí cho đẹp"], 0, "Tính chính xác, rõ ràng và dễ lan tỏa là thước đo của Infographic tuyên truyền."),
+                                mkQ("Điểm khác biệt quan trọng nhất của Infographic bán hàng so với Infographic cung cấp kiến thức là gì?", ["Nhấn mạnh lợi ích khách hàng, ưu đãi/giá trị nổi bật và có lời kêu gọi hành động (CTA) rõ ràng", "Không cần ghi thông tin liên hệ", "Không cần hiển thị hình sản phẩm", "Chỉ toàn chữ đen trắng"], 0, "Infographic bán hàng hướng tới chuyển đổi, giúp khách hàng thấy rõ lợi ích và cách mua ngay."),
+                                mkQ("Yếu tố 'CTA' (Call To Action) trên Infographic bán hàng thường thể hiện dưới dạng nào?", ["Nút/khung nổi bật: 'Đặt hàng ngay', 'Inbox nhận ưu đãi', kèm số hotline hoặc mã QR", "Lời chào tạm biệt cuối trang", "Chú thích tên phông chữ", "Số thứ tự trang"], 0, "CTA rõ ràng kết hợp Hotline/QR giúp khách hàng hành động ngay lập tức."),
+                                mkQ("Trong Infographic bán hàng, công thức trình bày nào giúp thuyết phục khách hàng hiệu quả nhất?", ["Nỗi đau/Nhu cầu khách hàng → Giải pháp/Lợi ích sản phẩm → Bằng chứng/Ưu đãi → Kêu gọi hành động", "Chỉ ghi tên sản phẩm và giá tiền thật nhỏ", "Liệt kê lịch sử công ty dài 3 trang", "Chỉ để ảnh phong cảnh"], 0, "Đi từ nhu cầu khách hàng đến lợi ích cụ thể và ưu đãi tạo sức thuyết phục cao."),
+                                mkQ("Với Infographic tuyên truyền (như phòng chống lừa đảo mạng, an toàn giao thông), tông màu và biểu tượng nên chọn thế nào?", ["Tông màu trang trọng, rõ ràng (xanh dương, đỏ nhấn cảnh báo), biểu tượng trực quan dễ nhận diện", "Màu neon nhấp nháy khó đọc", "Phông chữ thư pháp uốn lượn khó nhìn", "Không dùng bất kỳ biểu tượng nào"], 0, "Màu sắc trực quan giúp người dân ở mọi lứa tuổi nắm bắt thông điệp trong 3 giây đầu."),
+                                mkQ("Trên Infographic bán hàng, yếu tố nào nên được làm nổi bật nhất về mặt kích thước (Thị giác cấp 1)?", ["Tiêu đề lợi ích chính/Ưu đãi lớn và hình ảnh sản phẩm sắc nét", "Địa chỉ chi nhánh phụ", "Dòng lưu ý điều khoản nhỏ xíu", "Tên người thiết kế"], 0, "Phân cấp thị giác đúng giúp giữ chân người lướt mạng xã hội ngay lập tức."),
+                                mkQ("Khi làm Infographic tuyên truyền cho cơ quan/nhà trường, phần chân trang (Footer) thường nên bổ sung thông tin gì?", ["Tên đơn vị phát hành, logo chính thức, ngày tháng hoặc nguồn văn bản trích dẫn", "Quảng cáo bán hàng cá nhân", "Không cần ghi nguồn", "Link tải game"], 0, "Ghi rõ đơn vị phát hành và nguồn trích dẫn tăng độ tin cậy và tính chính thống."),
+                                mkQ("Cách dùng AI để tạo nhanh 3 phiên bản tiêu đề hấp dẫn cho Infographic bán hàng là gì?", ["Cung cấp thông tin sản phẩm, khách hàng mục tiêu và yêu cầu AI viết các tiêu đề ngắn dưới 10 từ đánh trúng lợi ích", "Chỉ gõ 'Viết tiêu đề đi'", "Sao chép tiêu đề của ngành hàng khác", "Dùng câu tiêu đề dài 40 từ"], 0, "Cung cấp đúng chân dung khách hàng giúp AI viết tiêu đề đánh đúng tâm lý mua sắm."),
+                                mkQ("Tại sao không nên đặt quá 2–3 kiểu phông chữ khác nhau trên cùng một Infographic bán hàng/tuyên truyền?", ["Quá nhiều phông chữ gây rối mắt, thiếu chuyên nghiệp và giảm khả năng đọc nhanh", "Máy tính sẽ bị treo", "Không thể lưu thành file ảnh", "Tốn dung lượng ổ cứng"], 0, "Thường chỉ dùng 1 phông tiêu đề đậm và 1 phông nội dung rõ nét, dễ đọc tiếng Việt."),
+                                mkQ("Mã QR đặt trên Infographic tuyên truyền hoặc bán hàng mang lại lợi ích gì?", ["Giúp người xem quét nhanh để truy cập Zalo, website, biểu mẫu đăng ký hoặc tài liệu đầy đủ", "Chỉ để lấp chỗ trống", "Thay thế hoàn toàn tiêu đề", "Làm mờ hình nền"], 0, "Mã QR là cầu nối cực tiện giữa ấn phẩm ảnh/in ấn với kênh tương tác trực tuyến.")
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "mod-3",
+                    title: "Học phần 3: Sản xuất Video & Âm thanh AI",
+                    lessons: [
+                        {
+                            id: "bai-11",
+                            title: "Bài 11: Tạo video Gemini",
+                            summary: "Sử dụng tính năng tạo video bằng AI (Veo) tích hợp trong Google Gemini: viết kịch bản chuyển động, điều khiển góc máy và xuất video ngắn chất lượng cao.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Mô hình tạo video AI chất lượng cao do Google DeepMind phát triển và tích hợp trong hệ sinh thái Gemini có tên là gì?", ["Veo", "Suno", "Gamma", "Vbee"], 0, "Veo là dòng mô hình tạo video thế hệ mới của Google tích hợp vào Gemini và Flow."),
+                                mkQ("Điểm khác biệt cốt lõi khi viết câu lệnh tạo video (Video Prompt) so với tạo ảnh tĩnh là gì?", ["Cần mô tả rõ chuyển động của chủ thể, chuyển động máy quay (camera movement) và diễn biến theo thời gian", "Không cần mô tả chủ thể", "Chỉ cần ghi độ phân giải màn hình", "Viết giống hệt một bảng tính Excel"], 0, "Video có yếu tố thời gian và chuyển động, nên mô tả hành động và góc máy quay là quan trọng nhất."),
+                                mkQ("Thuật ngữ chuyển động máy quay 'Pan left/right' (Lia máy ngang) hoặc 'Zoom in' (Phóng cận) giúp ích gì?", ["Giúp video sinh động, có chiều sâu điện ảnh thay vì đứng yên một chỗ", "Làm giảm chất lượng hình ảnh", "Tắt âm thanh video", "Đảo ngược màu sắc video"], 0, "Chỉ định chuyển động camera giúp cảnh quay AI trông như được quay bởi đạo diễn thực thụ."),
+                                mkQ("Trong một đoạn video AI ngắn (khoảng 5–8 giây), bạn nên mô tả bao nhiêu hành động chính?", ["1 đến 2 hành động trọng tâm, mạch lạc để hình ảnh mượt mà không bị biến dạng", "15 cảnh thay đổi liên tục", "Cả một bộ phim dài 2 tiếng", "Không mô tả hành động nào"], 0, "Tập trung 1–2 hành động rõ ràng giúp video AI ổn định, tự nhiên và ít lỗi vật lý."),
+                                mkQ("Ngoài tạo video từ văn bản (Text-to-Video), bạn còn có thể tạo video bằng cách nào để kiểm soát nhân vật tốt hơn?", ["Tạo video từ hình ảnh có sẵn (Image-to-Video) bằng cách tải ảnh đầu vào rồi mô tả chuyển động", "Tải file Word lên", "Chỉ nhập số thứ tự", "Không có cách nào khác"], 0, "Image-to-Video giúp giữ nguyên tạo hình nhân vật/sản phẩm từ bức ảnh bạn đã chọn."),
+                                mkQ("Yếu tố âm thanh/không khí (như tiếng mưa rơi, tiếng sóng biển, ánh nắng xuyên qua lá) trong câu lệnh tạo video thế hệ mới có tác dụng gì?", ["Tăng cảm giác chân thực, giàu cảm xúc và đồng bộ âm thanh với hình ảnh", "Làm hỏng tệp video", "Chỉ áp dụng cho ảnh tĩnh", "Không có tác dụng gì"], 0, "Các mô hình Veo mới hỗ trợ tạo đồng bộ cả âm thanh môi trường và thoại theo ngữ cảnh."),
+                                mkQ("Nếu muốn làm một video hoàn chỉnh dài 1–2 phút từ các đoạn clip ngắn AI tạo ra, quy trình đúng là gì?", ["Lập kịch bản phân cảnh → Tạo từng clip ngắn 5–8 giây → Ghép nối, thêm lồng tiếng và nhạc nền bằng phần mềm dựng (CapCut/Canva)", "Bắt AI tạo 1 lần liền mạch 60 phút", "Đăng lẻ từng clip 5 giây không ghép", "Chuyển video thành file PDF"], 0, "Chia nhỏ thành từng cảnh (scenes) rồi hậu kỳ ghép nối là quy trình chuẩn sản xuất video AI."),
+                                mkQ("Để cảnh quay video AI có phong cách điện ảnh (Cinematic), từ khóa nào thường được thêm vào câu lệnh?", ["Ánh sáng điện ảnh, độ sâu trường ảnh (shallow depth of field), chuyển động mượt 24fps", "Ảnh mờ nhòe thiếu sáng", "Phong cách bảng tính văn phòng", "Khung hình tĩnh hoàn toàn"], 0, "Các mô tả về ánh sáng, ống kính và nhịp chuyển động tạo chất điện ảnh rõ rệt."),
+                                mkQ("Định dạng tệp phổ biến nhất khi tải video từ Gemini về máy để chỉnh sửa hoặc đăng tải là gì?", ["MP4", "DOCX", "XLSX", "TXT"], 0, "MP4 tương thích với hầu hết mọi thiết bị, phần mềm dựng phim và mạng xã hội."),
+                                mkQ("Khi sử dụng video do AI tạo ra cho mục đích truyền thông hoặc giáo dục, lưu ý đạo đức nào là cần thiết?", ["Không tạo video giả mạo phát ngôn của người thật (Deepfake) gây hại hoặc sai lệch thông tin", "Có thể giả mạo bất kỳ ai miễn là vui", "Không cần kiểm tra nội dung trước khi đăng", "Cấm dùng video AI trong giáo dục"], 0, "Luôn tuân thủ tính minh bạch và không tạo nội dung giả mạo gây hại.")
+                            ]
+                        },
+                        {
+                            id: "bai-12",
+                            title: "Bài 12: Tạo video bằng Google Flow",
+                            summary: "Làm quen với Google Flow – công cụ làm phim AI chuyên sâu của Google: quản lý dự án cảnh quay, nối cảnh liền mạch (Scene Builder) và đồng nhất nhân vật.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Google Flow là công cụ AI chuyên dụng của Google phục vụ lĩnh vực nào?", ["Làm phim và sản xuất video AI theo từng cảnh quay (AI Filmmaking)", "Soạn thảo bảng lương kế toán", "Thiết kế mạch điện tử", "Quản lý kho hàng"], 0, "Google Flow được xây dựng dành riêng cho sáng tạo video và làm phim bằng các mô hình Veo, Imagen, Gemini."),
+                                mkQ("Ưu điểm vượt trội của Google Flow so với việc tạo từng clip rời rạc trong khung chat là gì?", ["Có trình dựng cảnh (Scene Builder) giúp nối tiếp nhiều cảnh, quản lý tài nguyên nhân vật và điều khiển góc máy chuyên sâu", "Chỉ tạo được ảnh đen trắng", "Không cần viết mô tả cảnh", "Chạy không cần tài khoản Google"], 0, "Flow cung cấp không gian làm phim hoàn chỉnh giúp ghép nối các cảnh mạch lạc."),
+                                mkQ("Trong Google Flow, khái niệm 'Ingredients / Assets' (Nguyên liệu cảnh quay) dùng để làm gì?", ["Lưu giữ hình ảnh nhân vật, bối cảnh hoặc đạo cụ cố định để tái sử dụng đồng nhất qua nhiều cảnh quay", "Danh sách công thức nấu ăn", "Danh sách mật khẩu", "Tệp cài đặt trình duyệt"], 0, "Dùng lại các Assets/Ingredients giúp nhân vật không bị đổi mặt khi sang cảnh mới."),
+                                mkQ("Tính năng 'Camera Controls' (Điều khiển máy quay) trong Google Flow cho phép người dùng làm gì?", ["Chọn hướng di chuyển máy quay (tiến vào, lùi ra, xoay quanh, lia ngang/dọc) một cách trực quan", "Bật webcam máy tính", "Chụp ảnh màn hình desktop", "Chỉnh độ sáng màn hình laptop"], 0, "Điều khiển camera trực tiếp giúp kiểm soát nhịp điệu và bố cục điện ảnh chính xác."),
+                                mkQ("Chức năng mở rộng cảnh (Extend / Jump to) trong trình dựng cảnh của Flow giúp giải quyết bài toán nào?", ["Kéo dài diễn biến từ khung hình cuối của cảnh trước để tạo chuyển cảnh liền mạch", "Cắt bỏ toàn bộ âm thanh", "Thu nhỏ độ phân giải video", "Xóa toàn bộ dự án"], 0, "Tiếp nối từ khung hình cuối giúp câu chuyện trôi chảy, hạn chế cảm giác bị giật cục."),
+                                mkQ("Trước khi bắt tay tạo video trên Google Flow, bạn nên chuẩn bị gì để tiết kiệm thời gian và lượt tạo?", ["Kịch bản phân cảnh (Storyboard) ngắn gọn ghi rõ từng cảnh: nhân vật, bối cảnh, hành động và góc máy", "Không cần chuẩn bị gì, gõ ngẫu nhiên", "Chuẩn bị 100 trang chữ không chia cảnh", "Chỉ chuẩn bị nhạc nền"], 0, "Storyboard rõ ràng giúp tối ưu số lần tạo và giữ mạch truyện thống nhất."),
+                                mkQ("Trong quy trình làm video với Flow, bạn có thể dùng công cụ nào để viết nhanh kịch bản phân cảnh và dịch câu lệnh sang tiếng Anh chuẩn điện ảnh?", ["Gemini hoặc ChatGPT", "Microsoft Excel", "Windows Calculator", "Paint"], 0, "Viết kịch bản bằng tiếng Việt rồi nhờ Gemini tối ưu thành Prompt phân cảnh là cách làm cực hiệu quả."),
+                                mkQ("Tính năng 'Frames to Video' (Tạo video từ khung hình đầu/cuối) trong Flow có lợi ích gì?", ["Kiểm soát chính xác hình ảnh mở đầu (và/hoặc kết thúc) của đoạn clip theo đúng ảnh bạn thiết kế", "Chỉ tạo video không có hình", "Tự động đăng video lên truyền hình", "Đổi định dạng sang file âm thanh MP3"], 0, "Chỉ định khung hình đầu/cuối giúp bạn làm chủ hoàn toàn bố cục video."),
+                                mkQ("Để một bộ phim ngắn AI tạo bằng Flow có chiều sâu cảm xúc, yếu tố nào cần kết hợp ở khâu hoàn thiện?", ["Lời bình/giọng đọc truyền cảm, âm thanh nền, nhạc phù hợp và phụ đề rõ ràng", "Chỉ để video câm không có tiếng", "Chèn thật nhiều chữ che kín khuôn mặt nhân vật", "Để tốc độ video nhanh gấp 5 lần"], 0, "Âm thanh, giọng đọc và phụ đề quyết định 50% sức hấp dẫn của video."),
+                                mkQ("Khi xuất bản video hoàn chỉnh từ dự án Google Flow, bạn có thể ứng dụng ngay vào những công việc nào?", ["Video bài giảng sinh động, video tuyên truyền, quảng cáo sản phẩm, kể chuyện thương hiệu", "Chỉ xem được trên máy tính đã tạo", "Không thể mở trên điện thoại", "Chỉ dùng để in ra giấy"], 0, "Video từ Flow có thể xuất ra MP4 để sử dụng rộng rãi trên mọi nền tảng.")
+                            ]
+                        },
+                        {
+                            id: "bai-13",
+                            title: "Bài 13: Tạo âm thanh, giọng đọc bằng Vbee",
+                            summary: "Chuyển văn bản thành giọng nói tiếng Việt tự nhiên (Text-to-Speech) bằng Vbee AIVoice: chọn giọng vùng miền, điều chỉnh tốc độ, ngắt nghỉ và xuất file MP3/WAV.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Vbee (Vbee AIVoice) là nền tảng AI nổi tiếng tại Việt Nam chuyên về tính năng nào?", ["Chuyển văn bản thành giọng nói tiếng Việt tự nhiên (Text-to-Speech)", "Vẽ bản đồ địa lý", "Thiết kế website thương mại điện tử", "Chỉnh sửa ảnh thẻ"], 0, "Vbee là công cụ hàng đầu về giọng đọc AI tiếng Việt đa vùng miền và cảm xúc."),
+                                mkQ("Điểm mạnh nổi bật của Vbee so với nhiều công cụ đọc văn bản nước ngoài là gì?", ["Giọng đọc tiếng Việt cực kỳ tự nhiên, có đủ giọng Bắc – Trung – Nam và ngắt nghỉ hợp ngữ điệu", "Chỉ đọc được tiếng Anh", "Không cần nhập văn bản", "Chỉ hoạt động trên điện thoại cũ"], 0, "Vbee được huấn luyện chuyên sâu cho tiếng Việt nên phát âm dấu và ngữ điệu rất tự nhiên."),
+                                mkQ("Trong giao diện chuyển văn bản thành giọng nói của Vbee, bạn có thể tùy chỉnh thông số nào để giọng đọc phù hợp video?", ["Chọn giọng đọc, tốc độ nói, độ cao/trầm, âm lượng và thời gian ngắt nghỉ giữa các câu", "Chỉ thay đổi được màu chữ", "Không thể chỉnh tốc độ đọc", "Chỉ đọc được 1 tốc độ cố định"], 0, "Chỉnh tốc độ và độ ngắt nghỉ giúp giọng đọc khớp hoàn hảo với nhịp hình ảnh video."),
+                                mkQ("Để giọng đọc Vbee phát âm đúng các từ viết tắt, từ tiếng Anh hoặc con số phức tạp, bạn nên làm gì?", ["Dùng tính năng 'Từ điển phát âm' hoặc viết phiên âm/dấu câu ngắt nhịp rõ ràng trong kịch bản", "Xóa hết các từ đó đi", "Viết liền không có dấu cách", "Tăng âm lượng lên mức tối đa"], 0, "Thêm dấu phẩy, dấu chấm và tinh chỉnh từ điển phát âm giúp AI đọc chuẩn xác 100%."),
+                                mkQ("Tính năng 'Chèn thời gian ngắt nghỉ' (Break time) trong Vbee dùng để làm gì?", ["Tạo khoảng dừng tự nhiên giữa các ý hoặc đoạn chuyển cảnh trong video", "Tắt hoàn toàn tệp âm thanh", "Lặp lại câu vừa đọc", "Đổi sang giọng người khác"], 0, "Khoảng nghỉ 0.5s – 1.5s giúp người nghe dễ tiếp thu và giọng đọc có cảm xúc như MC thật."),
+                                mkQ("Định dạng tệp âm thanh phổ biến nhất khi tải giọng đọc từ Vbee về để ghép vào CapCut hoặc Canva là gì?", ["MP3 hoặc WAV", "PNG hoặc JPG", "PPTX hoặc PDF", "HTML hoặc CSS"], 0, "MP3 nhẹ, tiện dụng; WAV giữ chất lượng âm thanh cao nhất cho hậu kỳ chuyên nghiệp."),
+                                mkQ("Khi làm video tin tức hoặc bài giảng học thuật, bạn nên chọn phong cách giọng đọc Vbee như thế nào?", ["Giọng đọc rõ ràng, tốc độ vừa phải, truyền cảm và phát âm chuẩn mực", "Giọng đọc quá nhanh gây hụt hơi", "Giọng quá nhỏ không nghe rõ", "Đổi 5 giọng khác nhau trong 1 câu"], 0, "Chọn đúng tông giọng phù hợp nội dung giúp tăng uy tín cho video."),
+                                mkQ("Trước khi bấm chuyển đổi và tải file âm thanh chính thức trên Vbee (để tiết kiệm ký tự), bạn nên làm gì?", ["Rà soát kỹ lỗi chính tả kịch bản và dùng nút 'Nghe thử' từng đoạn ngắn", "Chuyển đổi ngay 10 lần liên tiếp", "Không cần kiểm tra dấu câu", "Để trống dấu chấm câu cả đoạn dài"], 0, "Kiểm tra kỹ văn bản và nghe thử giúp tránh lãng phí hạn mức ký tự của tài khoản."),
+                                mkQ("Ngoài tạo giọng đọc cho video YouTube/TikTok, giọng đọc Vbee còn ứng dụng hiệu quả trong công việc nào?", ["Thuyết minh bài giảng E-learning, sách nói, lời chào tổng đài, loa phát thanh tuyên truyền", "Sửa chữa phần cứng loa", "Thiết kế logo công ty", "Lập trình cơ sở dữ liệu"], 0, "Vbee ứng dụng rộng rãi trong giáo dục, truyền thông, marketing và dịch vụ khách hàng."),
+                                mkQ("Để giọng đọc Vbee và nhạc nền trong video không bị lấn át nhau khi dựng phim, nguyên tắc chỉnh âm lượng là gì?", ["Giữ giọng đọc ở mức rõ ràng (khoảng 100%), giảm nhạc nền xuống mức nhỏ dịu (khoảng 10% – 20%)", "Để nhạc nền to hơn giọng đọc", "Tắt luôn giọng đọc", "Tăng cả hai lên mức rè loa"], 0, "Nhạc nền chỉ đóng vai trò nâng cảm xúc, luôn phải nhỏ hơn giọng đọc chính.")
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: "mod-4",
+                    title: "Học phần 4: Web, Slide, Âm nhạc & Đa phương tiện",
+                    lessons: [
+                        {
+                            id: "bai-14",
+                            title: "Bài 14: Tạo Landing Page",
+                            summary: "Ứng dụng AI thiết kế và xuất bản nhanh một trang đích (Landing Page) giới thiệu sản phẩm, khóa học hoặc sự kiện chỉ trong vài phút mà không cần biết lập trình sâu.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Landing Page (Trang đích) là gì?", ["Một trang web đơn tập trung vào một mục tiêu chuyển đổi duy nhất (đăng ký, mua hàng, tải tài liệu hoặc giới thiệu sự kiện)", "Một trang web có hàng nghìn tin tức hỗn hợp", "Một phần mềm diệt virus", "Một tệp trình chiếu PowerPoint"], 0, "Landing Page tối ưu hóa sự tập trung của khách hàng vào một hành động cụ thể."),
+                                mkQ("Phần đầu tiên xuất hiện ngay khi người dùng mở Landing Page (Hero Section) cần có những gì?", ["Tiêu đề chính thu hút, mô tả giá trị cốt lõi, hình ảnh minh họa đẹp và nút kêu gọi hành động (CTA)", "Chỉ có thông tin bản quyền chân trang", "Một đoạn văn dài 1000 chữ không có nút bấm", "Danh sách 50 đường link rời trang"], 0, "Hero Section quyết định khách hàng có ở lại đọc tiếp hay thoát trang trong 5 giây đầu."),
+                                mkQ("Các khối nội dung tiêu chuẩn của một Landing Page chuyển đổi cao thường sắp xếp theo trình tự nào?", ["Hero (Mở đầu) → Lợi ích/Tính năng → Bằng chứng xã hội (Đánh giá) → Bảng giá/Ưu đãi → Biểu mẫu đăng ký (CTA)", "Biểu mẫu đăng ký → Để trống toàn bộ phần dưới", "Chỉ có 1 bức ảnh duy nhất", "Xếp ngẫu nhiên không cần thứ tự"], 0, "Trình tự hợp lý dẫn dắt tâm lý khách hàng từ tò mò đến tin tưởng và hành động."),
+                                mkQ("Làm thế nào để nhờ AI (ChatGPT/Gemini) tạo nhanh mã nguồn một Landing Page hoàn chỉnh chạy được ngay?", ["Mô tả rõ sản phẩm/dịch vụ, bố cục từng phần, tông màu và yêu cầu viết trọn gói trong 1 file HTML dùng Tailwind CSS", "Chỉ gõ 2 chữ 'Làm web'", "Không cần mô tả nội dung sản phẩm", "Yêu cầu viết bằng file PDF"], 0, "Yêu cầu xuất trọn gói 1 file HTML giúp bạn xem trước và đưa lên GitHub Pages cực nhanh."),
+                                mkQ("Yếu tố 'Responsive' (Tương thích đa thiết bị) trên Landing Page có nghĩa là gì?", ["Giao diện tự động co giãn đẹp mắt, dễ đọc và dễ bấm trên cả điện thoại, máy tính bảng và máy tính", "Trang web chỉ mở được trên máy tính để bàn", "Trang web có nhiều nhạc nền tự phát", "Trang web bắt buộc phải tải ứng dụng mới xem được"], 0, "Hơn 70% người dùng truy cập từ điện thoại nên thiết kế Responsive là bắt buộc."),
+                                mkQ("Để thu thập thông tin khách hàng đăng ký từ biểu mẫu (Form) trên Landing Page tĩnh hoàn toàn miễn phí, bạn có thể kết nối với công cụ nào?", ["Google Forms hoặc Google Sheets (qua Google Apps Script)", "Microsoft Paint", "Windows Notepad", "Máy in văn phòng"], 0, "Kết nối Google Sheets/Forms giúp lưu tự động danh sách đăng ký mà không tốn phí máy chủ."),
+                                mkQ("Nền tảng nào cho phép xuất bản Landing Page dạng file HTML (web tĩnh) lên mạng Internet hoàn toàn miễn phí?", ["GitHub Pages, Netlify hoặc Vercel", "Microsoft Word", "Zalo cá nhân", "Google Photos"], 0, "GitHub Pages cho phép tải file index.html lên và chạy thành website công khai miễn phí 100%."),
+                                mkQ("Yếu tố 'Bằng chứng xã hội' (Social Proof) trên Landing Page bao gồm những gì?", ["Cảm nhận/đánh giá của khách hàng cũ, số lượng học viên/khách đã tin dùng, logo đối tác", "Thông tin cấu hình máy tính người làm web", "Danh sách lỗi kỹ thuật", "Ảnh phong cảnh không liên quan"], 0, "Social Proof giúp xóa bỏ nghi ngại và tăng mạnh tỷ lệ khách hàng đăng ký."),
+                                mkQ("Trên một Landing Page, tại sao nên hạn chế đặt quá nhiều đường link dẫn ra ngoài trang web khác?", ["Tránh làm phân tán sự chú ý của khách hàng khỏi mục tiêu đăng ký/mua hàng chính", "Vì HTML không cho phép đặt nhiều link", "Vì sẽ bị khóa trình duyệt", "Để tiết kiệm dung lượng RAM"], 0, "Landing Page hiệu quả giữ người dùng tập trung vào một đích đến duy nhất."),
+                                mkQ("Sau khi xuất bản Landing Page, bước kiểm tra quan trọng nhất trước khi chạy quảng cáo hoặc gửi link cho khách là gì?", ["Mở thử trên điện thoại và máy tính, kiểm tra chính tả, tốc độ tải ảnh và bấm thử toàn bộ nút CTA/Form đăng ký", "Chỉ nhìn qua mã nguồn rồi gửi luôn", "Không cần thử nút đăng ký", "Tắt quyền truy cập công khai"], 0, "Kiểm tra thực tế trên điện thoại giúp phát hiện ngay lỗi vỡ bố cục hoặc hỏng nút bấm.")
+                            ]
+                        },
+                        {
+                            id: "bai-15",
+                            title: "Bài 15: Tạo Slide, Webpage bằng Gamma",
+                            summary: "Tự động hóa thiết kế bài thuyết trình (Slide), tài liệu và trang web chuyên nghiệp bằng Gamma.app chỉ từ ý tưởng, dàn ý hoặc file Word/PDF có sẵn.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Gamma (gamma.app) là công cụ AI nổi bật nhất ở khả năng nào?", ["Tự động tạo Slide thuyết trình, tài liệu (Document) và trang web (Webpage) đẹp mắt chỉ từ văn bản hoặc dàn ý", "Cắt ghép video 4K dài 2 tiếng", "Sáng tác bài hát có lời", "Lập trình game 3D"], 0, "Gamma giúp tạo slide và webpage có bố cục hiện đại chỉ trong chưa đầy 1 phút."),
+                                mkQ("Gamma cung cấp 3 cách khởi tạo nội dung chính nào sau đây?", ["Dán văn bản có sẵn (Paste in text), Tạo từ 1 dòng ý tưởng (Generate), Nhập tệp/URL (Import file or URL)", "Chỉ vẽ bằng chuột", "Chỉ ghi âm giọng nói", "Chỉ quét mã vạch"], 0, "Bạn có thể nhập trực tiếp file Word/PDF/PPT hoặc chỉ cần gõ 1 chủ đề để Gamma tự lập dàn ý."),
+                                mkQ("Trong Gamma, mỗi trang trình chiếu/khối nội dung được gọi là gì?", ["Card (Thẻ nội dung)", "Sheet", "Layer", "Track"], 0, "Gamma tổ chức bài thuyết trình theo các Card linh hoạt, tự động co giãn nội dung đẹp mắt."),
+                                mkQ("Trước khi Gamma chính thức thiết kế hình ảnh và bố cục cho toàn bộ Slide, bạn có thể làm gì ở bước Dàn ý (Outline)?", ["Chỉnh sửa, thêm/bớt số lượng thẻ (Card), chọn mức độ chi tiết chữ và chọn chủ đề màu sắc (Theme)", "Không thể sửa bất cứ thứ gì", "Bắt buộc phải tải về PowerPoint mới sửa được", "Chỉ chọn được 1 màu đen trắng"], 0, "Duyệt kỹ phần dàn ý và chọn Theme trước khi bấm Generate giúp kết quả sát ý nhất."),
+                                mkQ("Ngoài xuất bản thành Slide thuyết trình, Gamma còn cho phép xuất bản nội dung thành gì chỉ với 1 nút bấm?", ["Một Webpage (Trang web) có đường link công khai để chia sẻ trực tuyến", "Tệp nhạc MP3", "Ứng dụng Android APK", "Tệp bảng tính Excel"], 0, "Gamma hỗ trợ chế độ Websites giúp biến nội dung thành trang web tương tác rất nhanh."),
+                                mkQ("Để tải bài thuyết trình đã tạo trên Gamma về máy tính trình chiếu offline bằng Microsoft PowerPoint, bạn chọn xuất định dạng nào?", ["Xuất sang PowerPoint (.pptx) hoặc PDF", "Xuất sang .mp3", "Xuất sang .txt", "Không thể tải về máy tính"], 0, "Gamma hỗ trợ Export sang PPTX, PDF và Google Slides rất tiện lợi."),
+                                mkQ("Khi muốn chỉnh sửa lại bố cục, viết lại câu chữ hoặc đổi hình ảnh của một Card bất kỳ trong Gamma, bạn có thể dùng tính năng nào?", ["Trợ lý chỉnh sửa AI (Edit with AI) tích hợp ngay trên từng Card", "Phải xóa cả bài làm lại từ đầu", "Chỉ sửa được trên điện thoại", "Không thể sửa ảnh trên Gamma"], 0, "Edit with AI cho phép đổi bố cục thành sơ đồ, bảng biểu, timeline hoặc tạo lại ảnh AI ngay lập tức."),
+                                mkQ("Nếu bạn đã có sẵn một bài giảng Word dài và muốn Gamma giữ nguyên nội dung chữ nhưng chỉ thiết kế lại cho đẹp, bạn chọn tùy chọn nào?", ["Paste in text / Import file → Chọn chế độ 'Giữ nguyên văn bản' (Preserve this exact text)", "Chọn chế độ tự bịa nội dung mới", "Xóa hết chữ trước khi dán", "Không có tùy chọn giữ nguyên chữ"], 0, "Chế độ Preserve giữ nguyên nội dung gốc trong khi Gamma lo phần chia thẻ và thiết kế."),
+                                mkQ("Mức độ văn bản (Amount of text) khi tạo Slide trên Gamma nên chọn thế nào để bài thuyết trình không bị quá nhiều chữ?", ["Ngắn gọn (Brief) hoặc Trung bình (Medium)", "Rất dài (Detailed) dày đặc chữ", "Không có chữ nào", "Chọn ngẫu nhiên"], 0, "Slide thuyết trình tốt nhất nên cô đọng (Brief/Medium) để người nghe tập trung vào người nói."),
+                                mkQ("Một lưu ý nhỏ khi tải file .pptx từ Gamma về mở trên PowerPoint là gì?", ["Kiểm tra lại phông chữ tiếng Việt và căn chỉnh nhẹ nếu máy tính chưa cài sẵn phông chữ đó", "Không cần mở xem lại trước giờ thuyết trình", "Đổi đuôi file thành .jpg", "Xóa hết hình ảnh trong slide"], 0, "Kiểm tra nhanh trên PowerPoint giúp đảm bảo không bị lỗi nhảy dòng hay lỗi font.")
+                            ]
+                        },
+                        {
+                            id: "bai-16",
+                            title: "Bài 16: Tạo bài hát bằng Suno",
+                            summary: "Sáng tác bài hát hoàn chỉnh (có giai điệu, hòa âm và giọng hát tiếng Việt) bằng Suno AI: sử dụng chế độ Custom Mode, cấu trúc thẻ bài hát và mô tả phong cách âm nhạc.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Suno (suno.com) là công cụ AI chuyên biệt dùng để làm gì?", ["Sáng tác bài hát hoàn chỉnh gồm giai điệu, nhạc cụ hòa âm và giọng hát từ văn bản mô tả", "Thiết kế bảng tính tài chính", "Chỉnh sửa ảnh chân dung", "Tạo mã QR"], 0, "Suno AI có thể tạo ra cả bài hát hoàn chỉnh hát tiếng Việt rất mượt chỉ trong 1 phút."),
+                                mkQ("Trong Suno AI, sự khác nhau giữa chế độ thường (Simple) và chế độ tùy chỉnh (Custom Mode) là gì?", ["Custom Mode cho phép tự nhập lời bài hát (Lyrics), chỉ định phong cách nhạc (Style) và đặt tiêu đề riêng", "Simple Mode không tạo được nhạc", "Custom Mode chỉ tạo được nhạc không lời", "Hai chế độ giống hệt nhau"], 0, "Bật Custom Mode giúp bạn kiểm soát hoàn toàn lời bài hát tiếng Việt và thể loại nhạc."),
+                                mkQ("Các thẻ cấu trúc đặt trong ngoặc vuông như [Verse], [Chorus], [Bridge], [Outro] khi nhập lời trên Suno có tác dụng gì?", ["Điều khiển cấu trúc bài hát (lời mở đầu, điệp khúc cao trào, đoạn chuyển, kết bài) để AI phổ nhạc đúng nhịp", "AI sẽ đọc to các chữ tiếng Anh đó lên", "Dùng để xóa lời bài hát", "Làm tăng giá tiền tài khoản"], 0, "Thẻ cấu trúc trong ngoặc vuông giúp Suno biết đoạn nào cần hát nhẹ nhàng, đoạn nào cần lên cao trào điệp khúc."),
+                                mkQ("Nếu chỉ muốn tạo một bản nhạc nền không có giọng hát (ví dụ để lồng vào video bài giảng), bạn cần bật tùy chọn nào trên Suno?", ["Instrumental (Nhạc không lời)", "Lyrics Only", "Voice Chat", "Auto Repeat"], 0, "Bật công tắc Instrumental sẽ tạo ra bản hòa tấu thuần nhạc cụ không có ca sĩ hát."),
+                                mkQ("Ô 'Style of Music' (Phong cách âm nhạc) trên Suno nên điền những thông tin gì?", ["Thể loại (Pop, Ballad, Acoustic, Rap...), giọng hát (giọng nam/nữ ấm áp), nhạc cụ và nhịp độ (tempo)", "Điền họ tên và địa chỉ nhà", "Dán toàn bộ lời bài hát vào đó", "Để trống hoàn toàn"], 0, "Mô tả rõ thể loại, nhạc cụ và chất giọng giúp Suno tạo ra giai điệu đúng gu mong muốn."),
+                                mkQ("Để tạo lời bài hát tiếng Việt hay, có vần điệu về trường học, cơ quan hoặc sản phẩm trước khi đưa vào Suno, cách nhanh nhất là gì?", ["Nhờ ChatGPT hoặc Gemini viết lời bài hát theo cấu trúc [Verse] – [Chorus] rồi dán vào Suno Custom Mode", "Chỉ gõ 1 câu văn xuôi dài", "Dịch nguyên bài báo khoa học", "Không cần dùng vần điệu"], 0, "Kết hợp ChatGPT/Gemini viết lời + Suno phổ nhạc là quy trình sáng tác cực kỳ hiệu quả."),
+                                mkQ("Khi bài hát AI tạo ra bị cắt ngang giữa chừng vì quá dài, tính năng nào của Suno giúp viết tiếp phần còn lại liền mạch?", ["Extend (Mở rộng bài hát từ mốc thời gian mong muốn)", "Delete", "Mute", "Rename"], 0, "Tính năng Extend nối tiếp giai điệu và hát nốt phần lời còn lại mượt mà."),
+                                mkQ("Để giọng hát tiếng Việt trên Suno phát âm tròn vành rõ chữ, bạn nên chú ý điều gì khi viết lời?", ["Viết đúng chính tả dấu tiếng Việt, ngắt nhịp từng câu vừa phải (4–8 chữ/dòng), tránh từ viết tắt", "Viết toàn bộ không dấu", "Viết 1 dòng dài 40 chữ không xuống dòng", "Chèn nhiều ký tự đặc biệt #@!"], 0, "Câu hát gọn gàng, có vần điệu giúp Suno hát tiếng Việt tự nhiên như ca sĩ thật."),
+                                mkQ("Ứng dụng thực tế rất sáng tạo của Suno trong giảng dạy và truyền thông là gì?", ["Phổ nhạc kiến thức bài học giúp học sinh dễ thuộc, làm nhạc hiệu sự kiện hoặc bài hát quảng bá thương hiệu", "Thay thế máy chiếu lớp học", "Chấm điểm bài thi trắc nghiệm", "Tạo file bảng điểm Excel"], 0, "Biến nội dung khô khan thành giai điệu bắt tai giúp tăng hứng thú và khả năng ghi nhớ."),
+                                mkQ("Sau khi tạo được bài hát ưng ý trên Suno, bạn có thể tải về dưới định dạng nào?", ["Tệp âm thanh (MP3/WAV) hoặc tệp video có kèm lời bài hát (MP4)", "Tệp tài liệu Word (.docx)", "Tệp trình chiếu (.pptx)", "Chỉ nghe được 1 lần rồi mất"], 0, "Bạn có thể tải file MP3 về ghép video hoặc tải luôn video MP4 có chạy lời từ Suno.")
+                            ]
+                        },
+                        {
+                            id: "bai-17",
+                            title: "Bài 17: Tạo CV, video, trò chơi, Code game bằng Canva",
+                            summary: "Khai thác toàn diện sức mạnh Canva & Canva AI (Magic Studio, Canva Code): thiết kế CV ấn tượng, dựng video nhanh, tạo trò chơi tương tác và viết mã game trực tiếp trên Canva.",
+                            youtubeId: "dQw4w9WgXcQ",
+                            quizzes: [
+                                mkQ("Canva là nền tảng thiết kế trực tuyến đa năng cho phép người không chuyên thực hiện những việc nào?", ["Thiết kế CV, poster, slide, dựng video, tạo tài liệu tương tác và lập trình ứng dụng/trò chơi bằng Canva Code", "Chỉ cắt ảnh vuông", "Chỉ gõ văn bản thô không có ảnh", "Chỉ chạy trên máy chủ Linux"], 0, "Canva là hệ sinh thái sáng tạo toàn diện từ đồ họa, video đến ứng dụng tương tác."),
+                                mkQ("Tính năng 'Canva Code' (Lập trình cùng Canva AI) cho phép người dùng làm gì?", ["Mô tả ý tưởng bằng văn bản để AI tự viết mã tạo trò chơi giáo dục, ứng dụng tương tác, trắc nghiệm ngay trong Canva", "Sửa lỗi hệ điều hành Windows", "Đào tiền mã hóa", "Tăng dung lượng ổ cứng"], 0, "Canva Code giúp giáo viên và người không biết lập trình tạo mini-game tương tác cực nhanh."),
+                                mkQ("Khi thiết kế CV xin việc trên Canva để gây ấn tượng tốt với nhà tuyển dụng, bạn nên ưu tiên điều gì?", ["Chọn mẫu bố cục rõ ràng, dễ đọc, thông tin súc tích 1–2 trang và xuất tệp định dạng PDF tiêu chuẩn", "Chèn thật nhiều hiệu ứng động nhấp nháy", "Dùng 8 phông chữ khác nhau", "Xuất CV dưới dạng file nhạc MP3"], 0, "CV chuyên nghiệp cần bố cục khoa học, dễ quét thông tin và xuất PDF sắc nét."),
+                                mkQ("Bộ công cụ 'Magic Studio' (AI của Canva) hỗ trợ những tính năng hữu ích nào khi thiết kế và dựng video?", ["Xóa nền ảnh/video, tách vật thể, tạo ảnh AI, viết văn bản Magic Write và đồng bộ nhịp nhạc Beat Sync", "Tự động kết nối máy in 3D", "Cài đặt Wi-Fi", "Gửi tin nhắn SMS"], 0, "Magic Studio tích hợp hàng loạt công cụ AI giúp rút ngắn 80% thời gian thiết kế."),
+                                mkQ("Trong trình dựng video của Canva, để ghép giọng đọc Vbee hoặc bài hát Suno vào video bài giảng, bạn làm thế nào?", ["Vào mục 'Tải lên' (Uploads) → Tải tệp MP3 lên → Kéo thả xuống thanh thời gian (Timeline) âm thanh", "Gõ tên bài hát vào khung tiêu đề", "Chụp ảnh màn hình file nhạc", "Không thể chèn âm thanh ngoài vào Canva"], 0, "Canva cho phép kéo thả file âm thanh/video trực tiếp lên Timeline rất trực quan."),
+                                mkQ("Khi yêu cầu Canva Code tạo một trò chơi ôn tập kiến thức cho lớp học (như vòng quay may mắn, ghép cặp thẻ, đố vui), bạn cần cung cấp gì trong câu lệnh?", ["Tên trò chơi, luật chơi, bộ câu hỏi/đáp án cụ thể, giao diện màu sắc và yêu cầu tính điểm", "Chỉ gõ 1 chữ 'Game'", "Không cần nêu luật chơi", "Chỉ tải lên 1 ảnh trống"], 0, "Mô tả rõ luật chơi và nội dung câu hỏi giúp Canva Code tạo ra game chơi được ngay."),
+                                mkQ("Nếu trò chơi do Canva Code tạo ra có lỗi nhỏ hoặc bạn muốn thêm đồng hồ đếm ngược, bạn xử lý thế nào?", ["Nhập yêu cầu chỉnh sửa tiếp ngay trong khung chat Canva Code để AI cập nhật lại trò chơi", "Bỏ hoàn toàn không thể sửa", "Phải học lập trình C++ 2 năm", "Tắt máy tính khởi động lại"], 0, "Canva Code hỗ trợ chỉnh sửa lặp lại bằng ngôn ngữ tự nhiên rất linh hoạt."),
+                                mkQ("Làm thế nào để chia sẻ một trò chơi tương tác hoặc thiết kế tạo trên Canva cho học sinh/đồng nghiệp cùng tham gia?", ["Xuất bản dưới dạng liên kết web (Website/Share link) hoặc nhúng trực tiếp vào trang thiết kế/slide Canva", "Phải gửi cả máy tính cho học sinh", "In trò chơi tương tác ra giấy trắng đen", "Không thể chia sẻ ra ngoài"], 0, "Bạn có thể chia sẻ đường link web để học sinh mở chơi ngay trên điện thoại hoặc máy tính."),
+                                mkQ("Chức năng 'Lật trang / Liên kết giữa các trang' trên Canva có thể dùng để làm trò chơi gì mà không cần viết code?", ["Trò chơi trắc nghiệm tương tác bấm chọn đáp án chuyển trang Đúng/Sai trên Slide thuyết trình", "Trò chơi đua xe 3D thực tế ảo", "Trò chơi bắn súng trực tuyến", "Không tạo được tương tác gì"], 0, "Gắn liên kết (Link) giữa các trang slide Canva là cách làm game đố vui cực dễ."),
+                                mkQ("Kỹ năng quan trọng nhất để kết hợp toàn bộ 17 bài học trong khóa học AI này vào thực tế công việc là gì?", ["Biết phối hợp đúng công cụ theo quy trình: ChatGPT/Gemini lên ý tưởng → Tạo ảnh/video/âm thanh → Hoàn thiện trên Canva/Web", "Chỉ học thuộc tên công cụ mà không thực hành", "Dùng 1 công cụ duy nhất cho mọi việc dù không phù hợp", "Phụ thuộc hoàn toàn vào AI không cần kiểm duyệt"], 0, "Kết hợp chuỗi công cụ (AI Workflow) và tư duy kiểm duyệt của con người tạo ra hiệu suất vượt trội.")
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        /* =====================================================================
+         * CÁC HÀM TIỆN ÍCH CHUNG
+         * ===================================================================== */
+        function extractYouTubeId(input) {
+            if (!input) return "";
+            const trimmed = input.trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+                /[?&]v=([a-zA-Z0-9_-]{11})/
+            ];
+            for (const regex of patterns) {
+                const match = trimmed.match(regex);
+                if (match && match[1]) return match[1];
+            }
+            return trimmed;
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function formatDateVN(isoDate) {
+            if (!isoDate || !isoDate.includes("-")) return isoDate || "--/--/----";
+            const [y, m, d] = isoDate.split("-");
+            return `${d}/${m}/${y}`;
+        }
+
+        function getCurrentTimestampVN() {
+            return new Date().toLocaleString("vi-VN", { hour12: false });
+        }
+
+        function formatSecondsMMSS(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const colors = {
+                success: "bg-emerald-600 text-white border-emerald-700",
+                warning: "bg-amber-500 text-white border-amber-600",
+                error: "bg-rose-600 text-white border-rose-700",
+                info: "bg-slate-800 text-white border-slate-900"
+            };
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold animate-fade-in ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "transition-opacity", "duration-300");
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+        }
+
+        function syncToGoogleSheet(eventType, student) {
+            if (!GOOGLE_SHEET_WEBHOOK_URL || !student) return;
+            const totalLessons = flatLessons.length;
+            const completedCount = (student.completedLessonIds || []).length;
+            const passed = typeof student.examBestScore === "number" && student.examBestScore >= FINAL_EXAM_CONFIG.passScore;
+            const percent = Math.round(((completedCount + (passed ? 1 : 0)) / (totalLessons + 1)) * 100);
+
+            const payload = {
+                eventType,
+                courseTitle: COURSE_DATA.title,
+                fullName: student.fullName,
+                dob: formatDateVN(student.dob),
+                phone: student.phone,
+                completedLessons: `${completedCount}/${totalLessons}`,
+                progressPercent: `${percent}%`,
+                examBestScore: typeof student.examBestScore === "number" ? `${student.examBestScore}/${FINAL_EXAM_CONFIG.totalQuestions}` : "Chưa thi",
+                examAttempts: student.examAttempts || 0,
+                status: (completedCount >= totalLessons && passed) ? "Đạt" : "Chưa đạt",
+                lastUpdated: student.lastUpdated || getCurrentTimestampVN()
+            };
+
+            fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            }).catch((err) => console.warn("Không thể đồng bộ Google Sheet:", err));
+        }
+
+        /* =====================================================================
+         * QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE THEO TỪNG SỐ ĐIỆN THOẠI
+         * ===================================================================== */
+        const STUDENTS_STORAGE_KEY = "ai_lms_students_v2";
+        const CURRENT_SESSION_KEY = "ai_lms_current_phone_v2";
+        const TEACHER_MODE_KEY = "ai_lms_teacher_mode_v2";
+
+        const flatLessons = [];
+        COURSE_DATA.modules.forEach((mod) => {
+            mod.lessons.forEach((lesson) => {
+                flatLessons.push({ ...lesson, moduleId: mod.id, moduleTitle: mod.title });
+            });
+        });
+
+        let studentsDB = {};
+        let currentPhone = null;
+
+        let appState = {
+            fullName: "",
+            dob: "",
+            phone: "",
+            completedLessonIds: [],
+            currentView: "lesson", // "lesson" | "exam" | "certificate"
+            currentLessonId: flatLessons[0].id,
+            examBestScore: null,
+            examAttempts: 0,
+            examPassedDate: null,
+            lastUpdated: "",
+            teacherMode: false
+        };
+
+        let activeExam = {
+            inProgress: false,
+            questions: [],
+            answers: {},
+            elapsedSeconds: 0,
+            timerInterval: null
+        };
+
+        let pendingNavigationAction = null;
+
+        function isLessonCompleted(lessonId) {
+            return appState.completedLessonIds.includes(lessonId);
+        }
+
+        function isLessonUnlocked(lessonIndex) {
+            if (lessonIndex === 0) return true;
+            return isLessonCompleted(flatLessons[lessonIndex - 1].id);
+        }
+
+        function isAllLessonsCompleted() {
+            return appState.completedLessonIds.length >= flatLessons.length;
+        }
+
+        function isExamPassed() {
+            return typeof appState.examBestScore === "number" && appState.examBestScore >= FINAL_EXAM_CONFIG.passScore;
+        }
+
+        function isCertificateUnlocked() {
+            return isAllLessonsCompleted() && isExamPassed();
+        }
+
+        function loadStudentsDB() {
+            try {
+                const raw = localStorage.getItem(STUDENTS_STORAGE_KEY);
+                studentsDB = raw ? JSON.parse(raw) : {};
+                if (typeof studentsDB !== "object" || studentsDB === null) studentsDB = {};
+                appState.teacherMode = localStorage.getItem(TEACHER_MODE_KEY) === "true";
+                const savedPhone = localStorage.getItem(CURRENT_SESSION_KEY);
+                if (savedPhone && studentsDB[savedPhone]) {
+                    applyStudentToAppState(savedPhone);
+                }
+            } catch (err) {
+                console.error("Lỗi đọc dữ liệu học viên:", err);
+                studentsDB = {};
+            }
+        }
+
+        function applyStudentToAppState(phone) {
+            const record = studentsDB[phone];
+            if (!record) return;
+            currentPhone = phone;
+            appState.fullName = record.fullName || "";
+            appState.dob = record.dob || "";
+            appState.phone = record.phone || phone;
+            appState.completedLessonIds = Array.isArray(record.completedLessonIds)
+                ? record.completedLessonIds.filter(id => flatLessons.some(l => l.id === id))
+                : [];
+            appState.currentLessonId = flatLessons[0].id;
+            if (record.currentLessonId && flatLessons.some(l => l.id === record.currentLessonId)) {
+                const idx = flatLessons.findIndex(l => l.id === record.currentLessonId);
+                if (isLessonUnlocked(idx)) appState.currentLessonId = record.currentLessonId;
+            }
+            appState.examBestScore = typeof record.examBestScore === "number" ? record.examBestScore : null;
+            appState.examAttempts = typeof record.examAttempts === "number" ? record.examAttempts : 0;
+            appState.examPassedDate = typeof record.examPassedDate === "string" ? record.examPassedDate : null;
+            appState.lastUpdated = record.lastUpdated || getCurrentTimestampVN();
+            appState.currentView = "lesson";
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(TEACHER_MODE_KEY, String(appState.teacherMode));
+                if (!currentPhone) return;
+                appState.lastUpdated = getCurrentTimestampVN();
+                studentsDB[currentPhone] = {
+                    fullName: appState.fullName,
+                    dob: appState.dob,
+                    phone: currentPhone,
+                    completedLessonIds: [...appState.completedLessonIds],
+                    currentLessonId: appState.currentLessonId,
+                    examBestScore: appState.examBestScore,
+                    examAttempts: appState.examAttempts,
+                    examPassedDate: appState.examPassedDate,
+                    lastUpdated: appState.lastUpdated
+                };
+                localStorage.setItem(STUDENTS_STORAGE_KEY, JSON.stringify(studentsDB));
+                localStorage.setItem(CURRENT_SESSION_KEY, currentPhone);
+            } catch (err) {
+                console.error("Lỗi lưu localStorage:", err);
+            }
+        }
+
+        function showLoginScreen() {
+            destroyYouTubePlayer();
+            document.getElementById("login-screen").classList.remove("hidden");
+            document.getElementById("login-error-msg").classList.add("hidden");
+        }
+
+        function hideLoginScreen() {
+            document.getElementById("login-screen").classList.add("hidden");
+        }
+
+        /* =====================================================================
+         * YOUTUBE IFRAME PLAYER API & CHỐNG TUA NHANH
+         * ===================================================================== */
+        let ytPlayer = null;
+        let ytApiReady = false;
+        let videoWatchTimer = null;
+        let maxWatchedSeconds = 0;
+        let activeVideoLessonId = null;
+
+        // Tải script YouTube IFrame API
+        (function loadYouTubeAPI() {
+            const tag = document.createElement("script");
+            tag.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(tag);
+        })();
+
+        window.onYouTubeIframeAPIReady = function () {
+            ytApiReady = true;
+            if (currentPhone && appState.currentView === "lesson") {
+                const lesson = flatLessons.find(l => l.id === appState.currentLessonId);
+                if (lesson) initYouTubePlayer(lesson);
+            }
+        };
+
+        function destroyYouTubePlayer() {
+            if (videoWatchTimer) {
+                clearInterval(videoWatchTimer);
+                videoWatchTimer = null;
+            }
+            if (ytPlayer && typeof ytPlayer.destroy === "function") {
+                try { ytPlayer.destroy(); } catch (e) {}
+            }
+            ytPlayer = null;
+            activeVideoLessonId = null;
+            maxWatchedSeconds = 0;
+            const container = document.getElementById("youtube-player-container");
+            if (container) container.innerHTML = "";
+        }
+
+        function updateVideoProgressUI(percent, completed) {
+            const safePercent = Math.min(100, Math.max(0, Math.round(percent)));
+            document.getElementById("video-watch-percent").textContent = `${safePercent}%`;
+            document.getElementById("video-watch-bar").style.width = `${safePercent}%`;
+            const dot = document.getElementById("video-status-dot");
+            const text = document.getElementById("video-status-text");
+
+            if (completed) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+                text.textContent = "Đã hoàn thành xem video bài học này! Bạn có thể xem lại tự do.";
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse";
+                text.textContent = "Bắt buộc xem hết video (không tua nhanh) để hoàn thành bài học";
+            }
+        }
+
+        function initYouTubePlayer(lesson) {
+            destroyYouTubePlayer();
+            activeVideoLessonId = lesson.id;
+            const completed = isLessonCompleted(lesson.id);
+            updateVideoProgressUI(completed ? 100 : 0, completed);
+
+            const videoId = extractYouTubeId(lesson.youtubeId);
+            const container = document.getElementById("youtube-player-container");
+            const playerEl = document.createElement("div");
+            playerEl.id = "yt-player-target";
+            playerEl.className = "w-full h-full";
+            container.appendChild(playerEl);
+
+            if (!ytApiReady || typeof YT === "undefined" || typeof YT.Player !== "function") {
+                // Fallback tạm thời nếu API đang tải
+                container.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${videoId}?rel=0" title="${lesson.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                return;
+            }
+
+            ytPlayer = new YT.Player("yt-player-target", {
+                width: "100%",
+                height: "100%",
+                videoId: videoId,
+                playerVars: {
+                    rel: 0,
+                    modestbranding: 1,
+                    playsinline: 1
+                },
+                events: {
+                    onStateChange: (event) => {
+                        if (event.data === YT.PlayerState.PLAYING) {
+                            startVideoWatchMonitor();
+                        } else if (event.data === YT.PlayerState.ENDED) {
+                            if (activeVideoLessonId) {
+                                markLessonCompleted(activeVideoLessonId);
+                            }
+                        } else if (event.data === YT.PlayerState.PAUSED) {
+                            if (videoWatchTimer) {
+                                clearInterval(videoWatchTimer);
+                                videoWatchTimer = null;
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function startVideoWatchMonitor() {
+            if (videoWatchTimer) clearInterval(videoWatchTimer);
+            videoWatchTimer = setInterval(() => {
+                if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+                const lessonId = activeVideoLessonId;
+                if (!lessonId) return;
+
+                const currentTime = ytPlayer.getCurrentTime() || 0;
+                const duration = ytPlayer.getDuration() || 0;
+                if (duration <= 0) return;
+
+                const alreadyDone = isLessonCompleted(lessonId);
+
+                // Chống tua nhanh khi chưa hoàn thành bài học và không bật chế độ kiểm thử
+                if (!alreadyDone && !appState.teacherMode) {
+                    if (currentTime > maxWatchedSeconds + 2.5) {
+                        ytPlayer.seekTo(maxWatchedSeconds, true);
+                        showToast("⚠️ Vui lòng không tua nhanh! Hãy xem hết video để mở khóa bài sau.", "warning");
+                        return;
+                    }
+                    if (currentTime > maxWatchedSeconds) {
+                        maxWatchedSeconds = currentTime;
+                    }
+                } else {
+                    maxWatchedSeconds = Math.max(maxWatchedSeconds, currentTime);
+                }
+
+                const percent = (maxWatchedSeconds / duration) * 100;
+                updateVideoProgressUI(alreadyDone ? 100 : percent, alreadyDone);
+
+                if (!alreadyDone && percent >= 95) {
+                    markLessonCompleted(lessonId);
+                }
+            }, 1000);
+        }
+
+        function markLessonCompleted(lessonId) {
+            let newlyCompleted = false;
+            if (!appState.completedLessonIds.includes(lessonId)) {
+                appState.completedLessonIds.push(lessonId);
+                newlyCompleted = true;
+                saveState();
+                syncToGoogleSheet("lesson_completed", studentsDB[currentPhone]);
+                showToast("🎉 Chúc mừng! Bạn đã hoàn thành bài học và mở khóa nội dung tiếp theo.", "success");
+            }
+            updateVideoProgressUI(100, true);
+            renderProgress();
+            renderSidebar();
+            updateLessonNavigationButtons();
+            document.getElementById("lesson-status-badge").classList.remove("hidden");
+            return newlyCompleted;
+        }
+
+        /* =====================================================================
+         * HIỂN THỊ GIAO DIỆN (SIDEBAR, TIẾN ĐỘ, BÀI HỌC, THI, CHỨNG NHẬN)
+         * ===================================================================== */
+        function renderStudentProfile() {
+            document.getElementById("sidebar-student-name").textContent = appState.fullName || "Chưa đăng nhập";
+            document.getElementById("sidebar-student-phone").textContent = `SĐT: ${appState.phone || "--"}`;
+            document.getElementById("sidebar-student-dob").textContent = `NS: ${formatDateVN(appState.dob)}`;
+        }
+
+        function renderTeacherModeUI() {
+            const badge = document.getElementById("teacher-mode-badge");
+            const controls = document.getElementById("teacher-lesson-controls");
+            if (appState.teacherMode) {
+                badge.textContent = "BẬT";
+                badge.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-white";
+                controls.classList.remove("hidden");
+            } else {
+                badge.textContent = "TẮT";
+                badge.className = "px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-600";
+                controls.classList.add("hidden");
+            }
+        }
+
+        function renderProgress() {
+            const totalLessons = flatLessons.length;
+            const completedCount = appState.completedLessonIds.length;
+            const passed = isExamPassed();
+            const percent = Math.round(((completedCount + (passed ? 1 : 0)) / (totalLessons + 1)) * 100);
+
+            const examLabel = passed
+                ? `Đạt (${appState.examBestScore}/30)`
+                : (typeof appState.examBestScore === "number" ? `Cao nhất ${appState.examBestScore}/30` : "Chưa thi");
+
+            document.getElementById("progress-summary-text").textContent = `${completedCount}/${totalLessons} bài • ${examLabel}`;
+            document.getElementById("progress-percent-text").textContent = `${percent}%`;
+            document.getElementById("progress-bar-fill").style.width = `${percent}%`;
+
+            document.getElementById("mobile-progress-text").textContent = `${completedCount}/${totalLessons} bài • ${percent}%`;
+            const mobileBadge = document.getElementById("mobile-exam-badge");
+            mobileBadge.textContent = examLabel;
+            mobileBadge.className = passed
+                ? "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 shrink-0"
+                : "px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 shrink-0";
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById("sidebar-nav");
+            nav.innerHTML = "";
+
+            let globalIdx = 0;
+            COURSE_DATA.modules.forEach((mod) => {
+                const modBlock = document.createElement("div");
+                modBlock.className = "space-y-1.5";
+
+                const modTitle = document.createElement("h3");
+                modTitle.className = "px-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400";
+                modTitle.textContent = mod.title;
+                modBlock.appendChild(modTitle);
+
+                const list = document.createElement("div");
+                list.className = "space-y-1";
+
+                mod.lessons.forEach((lesson) => {
+                    const idx = globalIdx++;
+                    const unlocked = isLessonUnlocked(idx);
+                    const completed = isLessonCompleted(lesson.id);
+                    const isActive = appState.currentView === "lesson" && appState.currentLessonId === lesson.id;
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = `w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold flex items-start gap-2.5 transition-all ${
+                        isActive
+                            ? "bg-indigo-600 text-white shadow-sm"
+                            : unlocked
+                                ? "text-slate-700 hover:bg-slate-100"
+                                : "text-slate-400 bg-slate-50/70 cursor-not-allowed opacity-75"
+                    }`;
+
+                    const iconHtml = completed
+                        ? `<span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${isActive ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-600"}">
+                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                           </span>`
+                        : unlocked
+                            ? `<span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-bold ${isActive ? "bg-white/20 text-white" : "bg-indigo-50 text-indigo-600"}">${idx + 1}</span>`
+                            : `<span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 bg-slate-200 text-slate-400">
+                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                               </span>`;
+
+                    btn.innerHTML = `${iconHtml}<span class="leading-snug">${lesson.title}</span>`;
+
+                    btn.addEventListener("click", () => {
+                        if (!unlocked) {
+                            showToast("Hãy xem hết video bài học trước để mở khóa bài này.", "warning");
+                            return;
+                        }
+                        safeNavigate(() => {
+                            appState.currentView = "lesson";
+                            appState.currentLessonId = lesson.id;
+                            saveState();
+                            closeMobileSidebar();
+                            renderAllViews();
+                        });
+                    });
+
+                    list.appendChild(btn);
+                });
+
+                modBlock.appendChild(list);
+                nav.appendChild(modBlock);
+            });
+
+            // Mục Tổng kết: Bài thi cuối khóa & Chứng nhận
+            const finalBlock = document.createElement("div");
+            finalBlock.className = "space-y-1.5 pt-2 border-t border-slate-200";
+            finalBlock.innerHTML = `<h3 class="px-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Đánh giá & Chứng nhận</h3>`;
+
+            const examUnlocked = isAllLessonsCompleted();
+            const examActive = appState.currentView === "exam";
+            const examBtn = document.createElement("button");
+            examBtn.type = "button";
+            examBtn.className = `w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-all ${
+                examActive
+                    ? "bg-amber-500 text-white shadow-sm"
+                    : examUnlocked
+                        ? "bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200"
+                        : "text-slate-400 bg-slate-50 cursor-not-allowed opacity-75"
+            }`;
+            examBtn.innerHTML = `
+                <span class="flex items-center gap-2">
+                    <span>📝</span>
+                    <span>Bài thi cuối khóa (30 câu)</span>
+                </span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${examActive ? "bg-white/20" : "bg-white/80"}">
+                    ${isExamPassed() ? `${appState.examBestScore}/30` : (examUnlocked ? "Mở" : "Khóa")}
+                </span>
+            `;
+            examBtn.addEventListener("click", () => {
+                if (!examUnlocked) {
+                    showToast("Bạn cần hoàn thành cả 17 bài học để mở khóa Bài thi cuối khóa.", "warning");
+                    return;
+                }
+                safeNavigate(() => {
+                    appState.currentView = "exam";
+                    closeMobileSidebar();
+                    renderAllViews();
+                });
+            });
+            finalBlock.appendChild(examBtn);
+
+            const certUnlocked = isCertificateUnlocked();
+            const certActive = appState.currentView === "certificate";
+            const certBtn = document.createElement("button");
+            certBtn.type = "button";
+            certBtn.className = `w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-all ${
+                certActive
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : certUnlocked
+                        ? "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200"
+                        : "text-slate-400 bg-slate-50 cursor-not-allowed opacity-75"
+            }`;
+            certBtn.innerHTML = `
+                <span class="flex items-center gap-2">
+                    <span>🏆</span>
+                    <span>Chứng nhận hoàn thành</span>
+                </span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${certActive ? "bg-white/20" : "bg-white/80"}">
+                    ${certUnlocked ? "Nhận" : "Khóa"}
+                </span>
+            `;
+            certBtn.addEventListener("click", () => {
+                if (!certUnlocked) {
+                    showToast("Hoàn thành 17 bài và đạt từ 20/30 điểm bài thi cuối khóa để mở Chứng nhận.", "warning");
+                    return;
+                }
+                safeNavigate(() => {
+                    appState.currentView = "certificate";
+                    closeMobileSidebar();
+                    renderAllViews();
+                });
+            });
+            finalBlock.appendChild(certBtn);
+
+            nav.appendChild(finalBlock);
+        }
+
+        function renderAllViews() {
+            renderStudentProfile();
+            renderTeacherModeUI();
+            renderProgress();
+            renderSidebar();
+
+            const lessonView = document.getElementById("lesson-view");
+            const examView = document.getElementById("exam-view");
+            const certView = document.getElementById("certificate-view");
+
+            lessonView.classList.add("hidden");
+            examView.classList.add("hidden");
+            certView.classList.add("hidden");
+
+            if (appState.currentView === "lesson") {
+                lessonView.classList.remove("hidden");
+                renderLessonView();
+            } else if (appState.currentView === "exam") {
+                destroyYouTubePlayer();
+                examView.classList.remove("hidden");
+                renderExamIntroView();
+            } else if (appState.currentView === "certificate") {
+                destroyYouTubePlayer();
+                certView.classList.remove("hidden");
+                renderCertificateView();
+            }
+        }
+
+        // --- 1. HIỂN THỊ BÀI HỌC & 10 CÂU ÔN TẬP ---
+        function renderLessonView() {
+            const lesson = flatLessons.find(l => l.id === appState.currentLessonId) || flatLessons[0];
+            const completed = isLessonCompleted(lesson.id);
+
+            document.getElementById("lesson-module-badge").textContent = lesson.moduleTitle;
+            document.getElementById("lesson-title").textContent = lesson.title;
+            document.getElementById("lesson-summary").textContent = lesson.summary;
+
+            const statusBadge = document.getElementById("lesson-status-badge");
+            if (completed) statusBadge.classList.remove("hidden");
+            else statusBadge.classList.add("hidden");
+
+            initYouTubePlayer(lesson);
+            renderLessonQuiz(lesson);
+            updateLessonNavigationButtons();
+        }
+
+        function updateLessonNavigationButtons() {
+            const idx = flatLessons.findIndex(l => l.id === appState.currentLessonId);
+            const prevBtn = document.getElementById("prev-lesson-btn");
+            const nextBtn = document.getElementById("next-lesson-btn");
+            const nextLabel = document.getElementById("next-lesson-btn-label");
+
+            prevBtn.disabled = idx <= 0;
+
+            if (idx === flatLessons.length - 1) {
+                nextLabel.textContent = "Đến Bài thi cuối khóa";
+                nextBtn.disabled = !isAllLessonsCompleted();
+            } else {
+                nextLabel.textContent = "Bài tiếp theo";
+                nextBtn.disabled = !isLessonCompleted(flatLessons[idx].id);
+            }
+        }
+
+        function renderLessonQuiz(lesson) {
+            const panel = document.getElementById("lesson-quiz-panel");
+            const icon = document.getElementById("toggle-quiz-icon");
+            panel.classList.add("hidden");
+            icon.classList.remove("rotate-180");
+
+            const listEl = document.getElementById("lesson-quiz-list");
+            const resultEl = document.getElementById("lesson-quiz-result");
+            resultEl.classList.add("hidden");
+            listEl.innerHTML = "";
+
+            lesson.quizzes.forEach((item, qIdx) => {
+                const card = document.createElement("div");
+                card.className = "bg-white rounded-xl p-4 border border-slate-200 space-y-3";
+                card.dataset.qIndex = qIdx;
+
+                let optionsHtml = "";
+                const labels = ["A", "B", "C", "D"];
+                item.options.forEach((opt, oIdx) => {
+                    optionsHtml += `
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-indigo-50/50 hover:border-indigo-200 cursor-pointer transition-colors text-xs sm:text-sm">
+                            <input type="radio" name="lesson-q-${qIdx}" value="${oIdx}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                            <span><strong class="text-slate-700">${labels[oIdx]}.</strong> ${opt}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <p class="font-bold text-slate-900 text-sm">Câu ${qIdx + 1}: ${item.q}</p>
+                    <div class="space-y-2">${optionsHtml}</div>
+                    <div class="quiz-explanation hidden p-3 rounded-lg text-xs leading-relaxed"></div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function gradeLessonQuiz() {
+            const lesson = flatLessons.find(l => l.id === appState.currentLessonId);
+            if (!lesson) return;
+            const cards = document.querySelectorAll("#lesson-quiz-list > div");
+            let correctCount = 0;
+
+            cards.forEach((card, qIdx) => {
+                const item = lesson.quizzes[qIdx];
+                const selected = card.querySelector(`input[name="lesson-q-${qIdx}"]:checked`);
+                const expEl = card.querySelector(".quiz-explanation");
+                const selectedVal = selected ? Number(selected.value) : -1;
+
+                expEl.classList.remove("hidden");
+                if (selectedVal === item.correctIndex) {
+                    correctCount++;
+                    expEl.className = "quiz-explanation p-3 rounded-lg text-xs leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-800";
+                    expEl.innerHTML = `<strong>Chính xác!</strong> ${item.explanation}`;
+                } else {
+                    const labels = ["A", "B", "C", "D"];
+                    expEl.className = "quiz-explanation p-3 rounded-lg text-xs leading-relaxed bg-rose-50 border border-rose-200 text-rose-800";
+                    expEl.innerHTML = `<strong>Chưa chính xác.</strong> Đáp án đúng là <strong>${labels[item.correctIndex]}. ${item.options[item.correctIndex]}</strong>. ${item.explanation}`;
+                }
+            });
+
+            const resultEl = document.getElementById("lesson-quiz-result");
+            resultEl.classList.remove("hidden");
+            resultEl.className = correctCount >= 7
+                ? "p-4 rounded-xl border text-sm font-bold bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "p-4 rounded-xl border text-sm font-bold bg-amber-50 border-amber-200 text-amber-800";
+            resultEl.textContent = `Kết quả ôn tập: Bạn trả lời đúng ${correctCount}/${lesson.quizzes.length} câu.`;
+        }
+
+        // --- 2. BÀI THI CUỐI KHÓA (30 CÂU NGẪU NHIÊN BAO PHỦ 17 BÀI) ---
+        function buildRandomExamQuestions() {
+            // Đảm bảo bao phủ toàn bộ 17 bài: chọn 1 câu từ mỗi bài (17 câu), sau đó lấy thêm 1 câu từ 13 bài ngẫu nhiên (13 câu) => tổng 30 câu
+            const picked = [];
+            const shuffledLessons = shuffleArray(flatLessons);
+
+            shuffledLessons.forEach((lesson, idx) => {
+                const countToTake = idx < 13 ? 2 : 1; // 13*2 + 4*1 = 30 câu
+                const shuffledQuiz = shuffleArray(lesson.quizzes).slice(0, countToTake);
+                shuffledQuiz.forEach((qObj) => {
+                    // Xáo trộn thứ tự 4 đáp án và cập nhật lại correctIndex
+                    const indexedOpts = qObj.options.map((text, i) => ({ text, isCorrect: i === qObj.correctIndex }));
+                    const mixedOpts = shuffleArray(indexedOpts);
+                    picked.push({
+                        q: qObj.q,
+                        options: mixedOpts.map(o => o.text),
+                        correctIndex: mixedOpts.findIndex(o => o.isCorrect),
+                        explanation: qObj.explanation,
+                        lessonTitle: lesson.title
+                    });
+                });
+            });
+
+            return shuffleArray(picked);
+        }
+
+        function renderExamIntroView() {
+            document.getElementById("exam-intro-card").classList.remove("hidden");
+            document.getElementById("exam-active-container").classList.add("hidden");
+            document.getElementById("exam-result-card").classList.add("hidden");
+
+            document.getElementById("exam-best-score-display").textContent =
+                typeof appState.examBestScore === "number" ? `${appState.examBestScore}/${FINAL_EXAM_CONFIG.totalQuestions}` : `--/${FINAL_EXAM_CONFIG.totalQuestions}`;
+            document.getElementById("exam-attempts-display").textContent = `Số lần thi: ${appState.examAttempts}`;
+
+            const certBtn = document.getElementById("go-to-cert-from-exam-btn");
+            if (isCertificateUnlocked()) certBtn.classList.remove("hidden");
+            else certBtn.classList.add("hidden");
+        }
+
+        function startFinalExam() {
+            stopActiveExam();
+            activeExam.inProgress = true;
+            activeExam.questions = buildRandomExamQuestions();
+            activeExam.answers = {};
+            activeExam.elapsedSeconds = 0;
+
+            document.getElementById("exam-intro-card").classList.add("hidden");
+            document.getElementById("exam-result-card").classList.add("hidden");
+            document.getElementById("exam-active-container").classList.remove("hidden");
+
+            renderActiveExamUI();
+            activeExam.timerInterval = setInterval(() => {
+                activeExam.elapsedSeconds++;
+                document.getElementById("exam-timer-text").textContent = formatSecondsMMSS(activeExam.elapsedSeconds);
+            }, 1000);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function stopActiveExam() {
+            activeExam.inProgress = false;
+            if (activeExam.timerInterval) {
+                clearInterval(activeExam.timerInterval);
+                activeExam.timerInterval = null;
+            }
+        }
+
+        function renderActiveExamUI() {
+            const grid = document.getElementById("exam-question-grid");
+            const list = document.getElementById("exam-questions-list");
+            grid.innerHTML = "";
+            list.innerHTML = "";
+
+            const labels = ["A", "B", "C", "D"];
+
+            activeExam.questions.forEach((item, idx) => {
+                // Nút điều hướng nhanh
+                const navBtn = document.createElement("button");
+                navBtn.type = "button";
+                navBtn.id = `exam-nav-btn-${idx}`;
+                navBtn.textContent = idx + 1;
+                navBtn.className = "py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 transition-colors";
+                navBtn.addEventListener("click", () => {
+                    const target = document.getElementById(`exam-q-card-${idx}`);
+                    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+                });
+                grid.appendChild(navBtn);
+
+                // Thẻ câu hỏi
+                const card = document.createElement("div");
+                card.id = `exam-q-card-${idx}`;
+                card.className = "bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3";
+
+                let optsHtml = "";
+                item.options.forEach((optText, oIdx) => {
+                    optsHtml += `
+                        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-indigo-50/50 hover:border-indigo-300 cursor-pointer transition-colors text-sm">
+                            <input type="radio" name="exam-q-${idx}" value="${oIdx}" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                            <span><strong class="text-slate-700">${labels[oIdx]}.</strong> ${optText}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Câu ${idx + 1} / ${FINAL_EXAM_CONFIG.totalQuestions}</span>
+                        <span class="text-[11px] text-slate-400 font-medium truncate max-w-xs">${item.lessonTitle}</span>
+                    </div>
+                    <p class="font-bold text-slate-900 text-sm sm:text-base leading-relaxed">${item.q}</p>
+                    <div class="space-y-2">${optsHtml}</div>
+                `;
+
+                card.querySelectorAll(`input[name="exam-q-${idx}"]`).forEach((radio) => {
+                    radio.addEventListener("change", (e) => {
+                        activeExam.answers[idx] = Number(e.target.value);
+                        updateExamAnsweredCounter();
+                        const b = document.getElementById(`exam-nav-btn-${idx}`);
+                        if (b) b.className = "py-1.5 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white shadow-xs";
+                    });
+                });
+
+                list.appendChild(card);
+            });
+
+            updateExamAnsweredCounter();
+            document.getElementById("exam-timer-text").textContent = "00:00";
+        }
+
+        function updateExamAnsweredCounter() {
+            const count = Object.keys(activeExam.answers).length;
+            document.getElementById("exam-answered-count").textContent = `${count} / ${FINAL_EXAM_CONFIG.totalQuestions}`;
+        }
+
+        function submitFinalExam() {
+            closeModal("submit-exam-modal");
+            stopActiveExam();
+
+            let score = 0;
+            activeExam.questions.forEach((item, idx) => {
+                if (activeExam.answers[idx] === item.correctIndex) score++;
+            });
+
+            const passed = score >= FINAL_EXAM_CONFIG.passScore;
+            appState.examAttempts = (appState.examAttempts || 0) + 1;
+            if (appState.examBestScore === null || score > appState.examBestScore) {
+                appState.examBestScore = score;
+            }
+            if (passed && !appState.examPassedDate) {
+                appState.examPassedDate = new Date().toLocaleDateString("vi-VN");
+            }
+
+            saveState();
+            syncToGoogleSheet("exam_submitted", studentsDB[currentPhone]);
+            renderProgress();
+            renderSidebar();
+
+            // Hiển thị kết quả
+            document.getElementById("exam-active-container").classList.add("hidden");
+            document.getElementById("exam-result-card").classList.remove("hidden");
+
+            const banner = document.getElementById("exam-result-banner");
+            banner.className = passed
+                ? "p-6 rounded-2xl text-center space-y-2 border bg-emerald-50 border-emerald-200 text-emerald-900"
+                : "p-6 rounded-2xl text-center space-y-2 border bg-rose-50 border-rose-200 text-rose-900";
+            banner.innerHTML = `
+                <p class="text-sm font-bold uppercase tracking-wider">${passed ? "🎉 CHÚC MỪNG BẠN ĐÃ ĐẠT!" : "CHƯA ĐẠT YÊU CẦU"}</p>
+                <p class="text-4xl font-extrabold">${score} / ${FINAL_EXAM_CONFIG.totalQuestions} câu đúng</p>
+                <p class="text-xs sm:text-sm opacity-90">
+                    Điểm cao nhất đã ghi nhận: <strong>${appState.examBestScore}/${FINAL_EXAM_CONFIG.totalQuestions}</strong> •
+                    Thời gian làm bài: <strong>${formatSecondsMMSS(activeExam.elapsedSeconds)}</strong>
+                    ${passed ? "• Chứng nhận hoàn thành đã được mở khóa!" : "• Cần đúng từ 20 câu trở lên. Bạn có thể thi lại ngay!"}
+                </p>
+            `;
+
+            const certBtn = document.getElementById("result-view-cert-btn");
+            if (isCertificateUnlocked()) certBtn.classList.remove("hidden");
+            else certBtn.classList.add("hidden");
+
+            const reviewList = document.getElementById("exam-review-list");
+            reviewList.innerHTML = "";
+            const labels = ["A", "B", "C", "D"];
+
+            activeExam.questions.forEach((item, idx) => {
+                const userAns = activeExam.answers[idx];
+                const isRight = userAns === item.correctIndex;
+                const row = document.createElement("div");
+                row.className = `p-4 rounded-xl border text-xs sm:text-sm space-y-1.5 ${
+                    isRight ? "bg-emerald-50/60 border-emerald-200" : "bg-rose-50/60 border-rose-200"
+                }`;
+                row.innerHTML = `
+                    <p class="font-bold text-slate-900">Câu ${idx + 1}: ${item.q}</p>
+                    <p class="${isRight ? "text-emerald-700" : "text-rose-700"} font-semibold">
+                        Bạn chọn: ${typeof userAns === "number" ? `${labels[userAns]}. ${item.options[userAns]}` : "Chưa trả lời"}
+                        ${isRight ? "✓" : `✗ (Đáp án đúng: ${labels[item.correctIndex]}. ${item.options[item.correctIndex]})`}
+                    </p>
+                    <p class="text-xs text-slate-600">${item.explanation}</p>
+                `;
+                reviewList.appendChild(row);
+            });
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Điều hướng an toàn khi đang làm bài thi dở
+        function safeNavigate(action) {
+            if (activeExam.inProgress) {
+                pendingNavigationAction = action;
+                openModal("leave-exam-modal");
+            } else {
+                action();
+            }
+        }
+
+        // --- 3. CHỨNG NHẬN HOÀN THÀNH ---
+        function renderCertificateView() {
+            const nameInput = document.getElementById("student-name-input");
+            nameInput.value = appState.fullName || "";
+            document.getElementById("cert-student-name").textContent = appState.fullName.trim() || "Học viên xuất sắc";
+            document.getElementById("cert-student-dob").textContent = formatDateVN(appState.dob);
+            document.getElementById("cert-student-phone").textContent = appState.phone || "----------";
+            document.getElementById("cert-best-score").textContent = `${appState.examBestScore}/${FINAL_EXAM_CONFIG.totalQuestions}`;
+            document.getElementById("cert-date").textContent = appState.examPassedDate || new Date().toLocaleDateString("vi-VN");
+        }
+
+        // --- 4. BẢNG KIỂM SOÁT TIẾN TRÌNH HỌC VIÊN & XUẤT CSV ---
+        function getFilteredStudentsList() {
+            const keyword = (document.getElementById("dashboard-search-input").value || "").trim().toLowerCase();
+            const list = Object.values(studentsDB);
+            list.sort((a, b) => (b.lastUpdated || "").localeCompare(a.lastUpdated || ""));
+            if (!keyword) return list;
+            return list.filter(s =>
+                (s.fullName || "").toLowerCase().includes(keyword) ||
+                (s.phone || "").toLowerCase().includes(keyword)
+            );
+        }
+
+        function renderStudentsDashboard() {
+            const allList = Object.values(studentsDB);
+            const filtered = getFilteredStudentsList();
+            document.getElementById("dashboard-total-count").textContent =
+                `Tổng số học viên đã ghi nhận trên thiết bị: ${allList.length} (Đang hiển thị: ${filtered.length})`;
+
+            const tbody = document.getElementById("dashboard-table-body");
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 font-medium">Chưa có dữ liệu học viên phù hợp.</td></tr>`;
+                return;
+            }
+
+            const totalLessons = flatLessons.length;
+            filtered.forEach((s, index) => {
+                const completedCount = Array.isArray(s.completedLessonIds) ? s.completedLessonIds.length : 0;
+                const passedExam = typeof s.examBestScore === "number" && s.examBestScore >= FINAL_EXAM_CONFIG.passScore;
+                const percent = Math.round(((completedCount + (passedExam ? 1 : 0)) / (totalLessons + 1)) * 100);
+                const isCoursePassed = completedCount >= totalLessons && passedExam;
+                const isCurrent = s.phone === currentPhone;
+
+                const tr = document.createElement("tr");
+                tr.className = isCurrent ? "bg-indigo-50/50 hover:bg-indigo-50" : "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-center font-semibold text-slate-500">${index + 1}</td>
+                    <td class="py-3 px-3 font-bold text-slate-900">
+                        ${s.fullName || "--"}
+                        ${isCurrent ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700">Đang học</span>' : ""}
+                    </td>
+                    <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${formatDateVN(s.dob)}</td>
+                    <td class="py-3 px-3 font-mono font-semibold text-slate-700 whitespace-nowrap">${s.phone || "--"}</td>
+                    <td class="py-3 px-3 whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-indigo-700">${completedCount}/${totalLessons}</span>
+                            <span class="text-xs text-slate-500">(${percent}%)</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 text-center font-bold ${passedExam ? "text-emerald-700" : "text-slate-700"}">
+                        ${typeof s.examBestScore === "number" ? `${s.examBestScore}/${FINAL_EXAM_CONFIG.totalQuestions}` : "Chưa thi"}
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                            isCoursePassed ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"
+                        }">${isCoursePassed ? "Đạt" : "Chưa đạt"}</span>
+                    </td>
+                    <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${s.lastUpdated || "--"}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportStudentsCSV() {
+            const list = getFilteredStudentsList();
+            if (list.length === 0) {
+                showToast("Chưa có dữ liệu học viên để xuất file CSV.", "warning");
+                return;
+            }
+            const totalLessons = flatLessons.length;
+            const headers = ["STT", "Họ và tên", "Ngày sinh", "Số điện thoại", "Số bài hoàn thành", "Tiến độ (%)", "Điểm thi cao nhất", "Trạng thái", "Cập nhật lần cuối"];
+            const escapeCSV = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+            const rows = list.map((s, idx) => {
+                const completedCount = Array.isArray(s.completedLessonIds) ? s.completedLessonIds.length : 0;
+                const passedExam = typeof s.examBestScore === "number" && s.examBestScore >= FINAL_EXAM_CONFIG.passScore;
+                const percent = Math.round(((completedCount + (passedExam ? 1 : 0)) / (totalLessons + 1)) * 100);
+                const isCoursePassed = completedCount >= totalLessons && passedExam;
+                return [
+                    idx + 1,
+                    s.fullName || "",
+                    formatDateVN(s.dob),
+                    `'${s.phone || ""}`,
+                    `${completedCount}/${totalLessons}`,
+                    `${percent}%`,
+                    typeof s.examBestScore === "number" ? `${s.examBestScore}/${FINAL_EXAM_CONFIG.totalQuestions}` : "Chưa thi",
+                    isCoursePassed ? "Đạt" : "Chưa đạt",
+                    s.lastUpdated || ""
+                ].map(escapeCSV).join(",");
+            });
+
+            const csvContent = "\uFEFF" + [headers.map(escapeCSV).join(","), ...rows].join("\r\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `tien-trinh-hoc-vien-AI-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Đã xuất danh sách học viên ra tệp CSV (Excel)!", "success");
+        }
+
+        /* =====================================================================
+         * GẮN SỰ KIỆN GIAO DIỆN
+         * ===================================================================== */
+        function openMobileSidebar() {
+            document.getElementById("sidebar").classList.remove("-translate-x-full");
+            document.getElementById("sidebar-overlay").classList.remove("hidden");
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById("sidebar").classList.add("-translate-x-full");
+            document.getElementById("sidebar-overlay").classList.add("hidden");
+        }
+
+        document.getElementById("mobile-menu-btn").addEventListener("click", openMobileSidebar);
+        document.getElementById("close-sidebar-btn").addEventListener("click", closeMobileSidebar);
+        document.getElementById("sidebar-overlay").addEventListener("click", closeMobileSidebar);
+
+        // Bật/Tắt Chế độ kiểm thử (Giáo viên)
+        document.getElementById("teacher-mode-btn").addEventListener("click", () => {
+            appState.teacherMode = !appState.teacherMode;
+            saveState();
+            renderTeacherModeUI();
+            showToast(
+                appState.teacherMode
+                    ? "Đã BẬT Chế độ kiểm thử (Giáo viên). Bạn có thể đánh dấu hoàn thành nhanh video."
+                    : "Đã TẮT Chế độ kiểm thử. Hệ thống chống tua video hoạt động bình thường.",
+                "info"
+            );
+        });
+
+        document.getElementById("teacher-complete-lesson-btn").addEventListener("click", () => {
+            markLessonCompleted(appState.currentLessonId);
+        });
+
+        document.getElementById("teacher-unlock-all-btn").addEventListener("click", () => {
+            flatLessons.forEach((l) => {
+                if (!appState.completedLessonIds.includes(l.id)) {
+                    appState.completedLessonIds.push(l.id);
+                }
+            });
+            saveState();
+            syncToGoogleSheet("teacher_unlock_all", studentsDB[currentPhone]);
+            renderAllViews();
+            showToast("Đã mở khóa nhanh toàn bộ 17 bài học và Bài thi cuối khóa!", "success");
+        });
+
+        // Gập/Mở Bài tập trắc nghiệm ôn tập dưới mỗi bài
+        document.getElementById("toggle-quiz-btn").addEventListener("click", () => {
+            const panel = document.getElementById("lesson-quiz-panel");
+            const icon = document.getElementById("toggle-quiz-icon");
+            panel.classList.toggle("hidden");
+            icon.classList.toggle("rotate-180");
+        });
+
+        document.getElementById("grade-lesson-quiz-btn").addEventListener("click", gradeLessonQuiz);
+        document.getElementById("reset-lesson-quiz-btn").addEventListener("click", () => {
+            const lesson = flatLessons.find(l => l.id === appState.currentLessonId);
+            if (!lesson) return;
+            renderLessonQuiz(lesson);
+            document.getElementById("lesson-quiz-panel").classList.remove("hidden");
+            document.getElementById("toggle-quiz-icon").classList.add("rotate-180");
+        });
+
+        // Nút Bài trước / Bài tiếp theo
+        document.getElementById("prev-lesson-btn").addEventListener("click", () => {
+            const idx = flatLessons.findIndex(l => l.id === appState.currentLessonId);
+            if (idx > 0) {
+                appState.currentLessonId = flatLessons[idx - 1].id;
+                saveState();
+                renderAllViews();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        });
+
+        document.getElementById("next-lesson-btn").addEventListener("click", () => {
+            const idx = flatLessons.findIndex(l => l.id === appState.currentLessonId);
+            if (idx === flatLessons.length - 1 && isAllLessonsCompleted()) {
+                appState.currentView = "exam";
+                renderAllViews();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } else if (idx < flatLessons.length - 1 && isLessonCompleted(flatLessons[idx].id)) {
+                appState.currentLessonId = flatLessons[idx + 1].id;
+                saveState();
+                renderAllViews();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        });
+
+        // Sự kiện Bài thi cuối khóa
+        document.getElementById("start-exam-btn").addEventListener("click", startFinalExam);
+        document.getElementById("retake-exam-btn").addEventListener("click", startFinalExam);
+        document.getElementById("go-to-cert-from-exam-btn").addEventListener("click", () => {
+            appState.currentView = "certificate";
+            renderAllViews();
+        });
+        document.getElementById("result-view-cert-btn").addEventListener("click", () => {
+            appState.currentView = "certificate";
+            renderAllViews();
+        });
+
+        document.getElementById("open-submit-exam-btn").addEventListener("click", () => {
+            const answered = Object.keys(activeExam.answers).length;
+            const remaining = FINAL_EXAM_CONFIG.totalQuestions - answered;
+            document.getElementById("submit-exam-summary").textContent = remaining > 0
+                ? `Bạn đã trả lời ${answered}/${FINAL_EXAM_CONFIG.totalQuestions} câu (còn ${remaining} câu chưa chọn đáp án). Bạn có chắc chắn muốn nộp bài ngay không?`
+                : `Bạn đã trả lời đầy đủ ${FINAL_EXAM_CONFIG.totalQuestions}/${FINAL_EXAM_CONFIG.totalQuestions} câu. Sẵn sàng nộp bài và xem điểm ngay?`;
+            openModal("submit-exam-modal");
+        });
+        document.getElementById("cancel-submit-exam-btn").addEventListener("click", () => closeModal("submit-exam-modal"));
+        document.getElementById("confirm-submit-exam-btn").addEventListener("click", submitFinalExam);
+
+        // Cảnh báo rời khỏi bài thi đang làm dở
+        document.getElementById("cancel-leave-exam-btn").addEventListener("click", () => {
+            pendingNavigationAction = null;
+            closeModal("leave-exam-modal");
+        });
+        document.getElementById("confirm-leave-exam-btn").addEventListener("click", () => {
+            stopActiveExam();
+            closeModal("leave-exam-modal");
+            if (typeof pendingNavigationAction === "function") {
+                const action = pendingNavigationAction;
+                pendingNavigationAction = null;
+                action();
+            }
+        });
+
+        window.addEventListener("beforeunload", (e) => {
+            if (activeExam.inProgress) {
+                e.preventDefault();
+                e.returnValue = "";
+            }
+        });
+
+        // Modal Đặt lại toàn bộ tiến trình
+        document.getElementById("reset-progress-btn").addEventListener("click", () => openModal("reset-modal"));
+        document.getElementById("cancel-reset-btn").addEventListener("click", () => closeModal("reset-modal"));
+        document.getElementById("confirm-reset-btn").addEventListener("click", () => {
+            stopActiveExam();
+            appState.completedLessonIds = [];
+            appState.currentView = "lesson";
+            appState.currentLessonId = flatLessons[0].id;
+            appState.examBestScore = null;
+            appState.examAttempts = 0;
+            appState.examPassedDate = null;
+            saveState();
+            closeModal("reset-modal");
+            closeMobileSidebar();
+            renderAllViews();
+            showToast("Đã đặt lại toàn bộ tiến trình học tập của học viên hiện tại.", "info");
+        });
+
+        // Form Đăng nhập học viên
+        document.getElementById("student-login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const fullName = document.getElementById("login-fullname").value.trim();
+            const dob = document.getElementById("login-dob").value.trim();
+            const phone = document.getElementById("login-phone").value.replace(/\s+/g, "");
+            const errorEl = document.getElementById("login-error-msg");
+
+            if (!fullName || fullName.length < 2) {
+                errorEl.textContent = "Vui lòng nhập đầy đủ Họ và tên học viên.";
+                errorEl.classList.remove("hidden");
+                return;
+            }
+            if (!dob) {
+                errorEl.textContent = "Vui lòng chọn Ngày tháng năm sinh.";
+                errorEl.classList.remove("hidden");
+                return;
+            }
+            if (!/^0\d{9}$/.test(phone)) {
+                errorEl.textContent = "Số điện thoại không hợp lệ. Vui lòng nhập đúng 10 chữ số bắt đầu bằng số 0.";
+                errorEl.classList.remove("hidden");
+                return;
+            }
+
+            errorEl.classList.add("hidden");
+            const isReturning = Boolean(studentsDB[phone]);
+
+            if (isReturning) {
+                studentsDB[phone].fullName = fullName;
+                studentsDB[phone].dob = dob;
+                studentsDB[phone].lastUpdated = getCurrentTimestampVN();
+            } else {
+                studentsDB[phone] = {
+                    fullName,
+                    dob,
+                    phone,
+                    completedLessonIds: [],
+                    currentLessonId: flatLessons[0].id,
+                    examBestScore: null,
+                    examAttempts: 0,
+                    examPassedDate: null,
+                    lastUpdated: getCurrentTimestampVN()
+                };
+            }
+
+            applyStudentToAppState(phone);
+            saveState();
+            syncToGoogleSheet("student_login", studentsDB[phone]);
+            hideLoginScreen();
+            renderAllViews();
+            showToast(
+                isReturning
+                    ? `Chào mừng ${fullName} quay trở lại! Tiến trình học đã được khôi phục.`
+                    : `Chào mừng ${fullName} tham gia khóa học!`,
+                "success"
+            );
+        });
+
+        // Đăng xuất / Đổi học viên
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            safeNavigate(() => {
+                currentPhone = null;
+                localStorage.removeItem(CURRENT_SESSION_KEY);
+                closeMobileSidebar();
+                document.getElementById("student-login-form").reset();
+                showLoginScreen();
+                showToast("Đã đăng xuất. Bạn có thể đăng nhập bằng tài khoản học viên khác.", "info");
+            });
+        });
+
+        // Modal Quản lý tiến trình học viên
+        document.getElementById("open-dashboard-btn").addEventListener("click", () => {
+            closeMobileSidebar();
+            renderStudentsDashboard();
+            openModal("students-dashboard-modal");
+        });
+        document.getElementById("close-dashboard-btn").addEventListener("click", () => closeModal("students-dashboard-modal"));
+        document.getElementById("dashboard-search-input").addEventListener("input", renderStudentsDashboard);
+        document.getElementById("export-csv-btn").addEventListener("click", exportStudentsCSV);
+
+        // Chứng nhận: cập nhật tên & In/Lưu PDF
+        document.getElementById("student-name-input").addEventListener("input", (e) => {
+            appState.fullName = e.target.value;
+            saveState();
+            renderStudentProfile();
+            document.getElementById("cert-student-name").textContent = appState.fullName.trim() || "Học viên xuất sắc";
+        });
+        document.getElementById("print-cert-btn").addEventListener("click", () => window.print());
+
+        /* =====================================================================
+         * KHỞI TẠO ỨNG DỤNG
+         * ===================================================================== */
+        window.addEventListener("DOMContentLoaded", () => {
+            loadStudentsDB();
+            if (currentPhone && studentsDB[currentPhone]) {
+                hideLoginScreen();
+                renderAllViews();
+            } else {
+                showLoginScreen();
+            }
+        });
+    </script>
+</body>
+</html>
